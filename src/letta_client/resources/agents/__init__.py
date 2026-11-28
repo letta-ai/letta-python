@@ -1,13 +1,5 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from .files import (
-    FilesResource,
-    AsyncFilesResource,
-    FilesResourceWithRawResponse,
-    AsyncFilesResourceWithRawResponse,
-    FilesResourceWithStreamingResponse,
-    AsyncFilesResourceWithStreamingResponse,
-)
 from .tools import (
     ToolsResource,
     AsyncToolsResource,
@@ -32,22 +24,6 @@ from .blocks import (
     BlocksResourceWithStreamingResponse,
     AsyncBlocksResourceWithStreamingResponse,
 )
-from .folders import (
-    FoldersResource,
-    AsyncFoldersResource,
-    FoldersResourceWithRawResponse,
-    AsyncFoldersResourceWithRawResponse,
-    FoldersResourceWithStreamingResponse,
-    AsyncFoldersResourceWithStreamingResponse,
-)
-from .archives import (
-    ArchivesResource,
-    AsyncArchivesResource,
-    ArchivesResourceWithRawResponse,
-    AsyncArchivesResourceWithRawResponse,
-    ArchivesResourceWithStreamingResponse,
-    AsyncArchivesResourceWithStreamingResponse,
-)
 from .messages import (
     MessagesResource,
     AsyncMessagesResource,
@@ -71,14 +47,6 @@ from .schedule import (
     AsyncScheduleResourceWithRawResponse,
     ScheduleResourceWithStreamingResponse,
     AsyncScheduleResourceWithStreamingResponse,
-)
-from .identities import (
-    IdentitiesResource,
-    AsyncIdentitiesResource,
-    IdentitiesResourceWithRawResponse,
-    AsyncIdentitiesResourceWithRawResponse,
-    IdentitiesResourceWithStreamingResponse,
-    AsyncIdentitiesResourceWithStreamingResponse,
 )
 
 __all__ = [
@@ -106,36 +74,12 @@ __all__ = [
     "AsyncToolsResourceWithRawResponse",
     "ToolsResourceWithStreamingResponse",
     "AsyncToolsResourceWithStreamingResponse",
-    "FoldersResource",
-    "AsyncFoldersResource",
-    "FoldersResourceWithRawResponse",
-    "AsyncFoldersResourceWithRawResponse",
-    "FoldersResourceWithStreamingResponse",
-    "AsyncFoldersResourceWithStreamingResponse",
-    "FilesResource",
-    "AsyncFilesResource",
-    "FilesResourceWithRawResponse",
-    "AsyncFilesResourceWithRawResponse",
-    "FilesResourceWithStreamingResponse",
-    "AsyncFilesResourceWithStreamingResponse",
-    "ArchivesResource",
-    "AsyncArchivesResource",
-    "ArchivesResourceWithRawResponse",
-    "AsyncArchivesResourceWithRawResponse",
-    "ArchivesResourceWithStreamingResponse",
-    "AsyncArchivesResourceWithStreamingResponse",
     "PassagesResource",
     "AsyncPassagesResource",
     "PassagesResourceWithRawResponse",
     "AsyncPassagesResourceWithRawResponse",
     "PassagesResourceWithStreamingResponse",
     "AsyncPassagesResourceWithStreamingResponse",
-    "IdentitiesResource",
-    "AsyncIdentitiesResource",
-    "IdentitiesResourceWithRawResponse",
-    "AsyncIdentitiesResourceWithRawResponse",
-    "IdentitiesResourceWithStreamingResponse",
-    "AsyncIdentitiesResourceWithStreamingResponse",
     "AgentsResource",
     "AsyncAgentsResource",
     "AgentsResourceWithRawResponse",

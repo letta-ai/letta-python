@@ -64,22 +64,6 @@ from .models import (
     ModelsResourceWithStreamingResponse,
     AsyncModelsResourceWithStreamingResponse,
 )
-from .folders import (
-    FoldersResource,
-    AsyncFoldersResource,
-    FoldersResourceWithRawResponse,
-    AsyncFoldersResourceWithRawResponse,
-    FoldersResourceWithStreamingResponse,
-    AsyncFoldersResourceWithStreamingResponse,
-)
-from .archives import (
-    ArchivesResource,
-    AsyncArchivesResource,
-    ArchivesResourceWithRawResponse,
-    AsyncArchivesResourceWithRawResponse,
-    ArchivesResourceWithStreamingResponse,
-    AsyncArchivesResourceWithStreamingResponse,
-)
 from .messages import (
     MessagesResource,
     AsyncMessagesResource,
@@ -95,14 +79,6 @@ from .monitors import (
     AsyncMonitorsResourceWithRawResponse,
     MonitorsResourceWithStreamingResponse,
     AsyncMonitorsResourceWithStreamingResponse,
-)
-from .passages import (
-    PassagesResource,
-    AsyncPassagesResource,
-    PassagesResourceWithRawResponse,
-    AsyncPassagesResourceWithRawResponse,
-    PassagesResourceWithStreamingResponse,
-    AsyncPassagesResourceWithStreamingResponse,
 )
 from .subagents import (
     SubagentsResource,
@@ -164,18 +140,6 @@ __all__ = [
     "AsyncBlocksResourceWithRawResponse",
     "BlocksResourceWithStreamingResponse",
     "AsyncBlocksResourceWithStreamingResponse",
-    "ArchivesResource",
-    "AsyncArchivesResource",
-    "ArchivesResourceWithRawResponse",
-    "AsyncArchivesResourceWithRawResponse",
-    "ArchivesResourceWithStreamingResponse",
-    "AsyncArchivesResourceWithStreamingResponse",
-    "FoldersResource",
-    "AsyncFoldersResource",
-    "FoldersResourceWithRawResponse",
-    "AsyncFoldersResourceWithRawResponse",
-    "FoldersResourceWithStreamingResponse",
-    "AsyncFoldersResourceWithStreamingResponse",
     "ModelsResource",
     "AsyncModelsResource",
     "ModelsResourceWithRawResponse",
@@ -212,12 +176,6 @@ __all__ = [
     "AsyncMessagesResourceWithRawResponse",
     "MessagesResourceWithStreamingResponse",
     "AsyncMessagesResourceWithStreamingResponse",
-    "PassagesResource",
-    "AsyncPassagesResource",
-    "PassagesResourceWithRawResponse",
-    "AsyncPassagesResourceWithRawResponse",
-    "PassagesResourceWithStreamingResponse",
-    "AsyncPassagesResourceWithStreamingResponse",
     "GoalsResource",
     "AsyncGoalsResource",
     "GoalsResourceWithRawResponse",

@@ -34,10 +34,8 @@ client = Letta(
     environment="local",
 )
 
-archive = client.archives.create(
-    name="name",
-)
-print(archive.id)
+page = client.agents.list()
+print(page.items)
 ```
 
 While you can provide an `api_key` keyword argument,
@@ -62,10 +60,8 @@ client = AsyncLetta(
 
 
 async def main() -> None:
-    archive = await client.archives.create(
-        name="name",
-    )
-    print(archive.id)
+    page = await client.agents.list()
+    print(page.items)
 
 
 asyncio.run(main())
@@ -98,10 +94,8 @@ async def main() -> None:
         api_key=os.environ.get("LETTA_API_KEY"),  # This is the default and can be omitted
         http_client=DefaultAioHttpClient(),
     ) as client:
-        archive = await client.archives.create(
-            name="name",
-        )
-        print(archive.id)
+        page = await client.agents.list()
+        print(page.items)
 
 
 asyncio.run(main())
@@ -220,33 +214,11 @@ from letta_client import Letta
 
 client = Letta()
 
-archive = client.archives.create(
-    name="name",
-    embedding_config={
-        "embedding_dim": 0,
-        "embedding_endpoint_type": "openai",
-        "embedding_model": "embedding_model",
-    },
+agent_state = client.agents.create(
+    compaction_settings={},
 )
-print(archive.embedding_config)
+print(agent_state.compaction_settings)
 ```
-
-## File uploads
-
-Request parameters that correspond to file uploads can be passed as `bytes`, or a [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike) instance or a tuple of `(filename, contents, media type)`.
-
-```python
-from pathlib import Path
-from letta_client import Letta
-
-client = Letta()
-
-client.agents.import_file(
-    file=Path("/path/to/file"),
-)
-```
-
-The async client uses the exact same interface. If you pass a [`PathLike`](https://docs.python.org/3/library/os.html#os.PathLike) instance, the file contents will be read asynchronously automatically.
 
 ## Handling errors
 
@@ -264,9 +236,7 @@ from letta_client import Letta
 client = Letta()
 
 try:
-    client.archives.create(
-        name="name",
-    )
+    client.agents.list()
 except letta_client.APIConnectionError as e:
     print("The server could not be reached")
     print(e.__cause__)  # an underlying Exception, likely raised within httpx.
@@ -309,9 +279,7 @@ client = Letta(
 )
 
 # Or, configure per-request:
-client.with_options(max_retries=5).archives.create(
-    name="name",
-)
+client.with_options(max_retries=5).agents.list()
 ```
 
 ### Timeouts
@@ -334,9 +302,7 @@ client = Letta(
 )
 
 # Override per-request:
-client.with_options(timeout=5.0).archives.create(
-    name="name",
-)
+client.with_options(timeout=5.0).agents.list()
 ```
 
 On timeout, an `APITimeoutError` is thrown.
@@ -377,13 +343,11 @@ The "raw" Response object can be accessed by prefixing `.with_raw_response.` to 
 from letta_client import Letta
 
 client = Letta()
-response = client.archives.with_raw_response.create(
-    name="name",
-)
+response = client.agents.with_raw_response.list()
 print(response.headers.get('X-My-Header'))
 
-archive = response.parse()  # get the object that `archives.create()` would have returned
-print(archive.id)
+agent = response.parse()  # get the object that `agents.list()` would have returned
+print(agent.id)
 ```
 
 These methods return an [`APIResponse`](https://github.com/letta-ai/letta-python/tree/main/src/letta_client/_response.py) object.
@@ -397,9 +361,7 @@ The above interface eagerly reads the full response body when you make the reque
 To stream the response body, use `.with_streaming_response` instead, which requires a context manager and only reads the response body once you call `.read()`, `.text()`, `.json()`, `.iter_bytes()`, `.iter_text()`, `.iter_lines()` or `.parse()`. In the async client, these are async methods.
 
 ```python
-with client.archives.with_streaming_response.create(
-    name="name",
-) as response:
+with client.agents.with_streaming_response.list() as response:
     print(response.headers.get("X-My-Header"))
 
     for line in response.iter_lines():

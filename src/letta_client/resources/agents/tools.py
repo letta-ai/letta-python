@@ -20,7 +20,7 @@ from ..._response import (
 from ...pagination import SyncArrayPage, AsyncArrayPage
 from ...types.tool import Tool
 from ..._base_client import AsyncPaginator, make_request_options
-from ...types.agents import tool_run_params, tool_list_params, tool_update_approval_params
+from ...types.agents import tool_run_params, tool_list_params
 from ...types.agent_state import AgentState
 from ...types.agents.tool_execution_result import ToolExecutionResult
 
@@ -239,63 +239,6 @@ class ToolsResource(SyncAPIResource):
             cast_to=ToolExecutionResult,
         )
 
-    def update_approval(
-        self,
-        tool_name: str,
-        *,
-        agent_id: str,
-        body_requires_approval: bool,
-        query_requires_approval: Optional[bool] | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Optional[AgentState]:
-        """
-        Modify the approval requirement for a tool attached to an agent.
-
-        Accepts requires_approval via request body (preferred) or query parameter
-        (deprecated).
-
-        Args:
-          agent_id: The ID of the agent in the format 'agent-<uuid4>'
-
-          body_requires_approval: Whether the tool requires approval before execution
-
-          query_requires_approval: Whether the tool requires approval before execution
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        if not tool_name:
-            raise ValueError(f"Expected a non-empty value for `tool_name` but received {tool_name!r}")
-        return self._patch(
-            path_template("/v1/agents/{agent_id}/tools/approval/{tool_name}", agent_id=agent_id, tool_name=tool_name),
-            body=maybe_transform(
-                {"body_requires_approval": body_requires_approval}, tool_update_approval_params.ToolUpdateApprovalParams
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {"query_requires_approval": query_requires_approval},
-                    tool_update_approval_params.ToolUpdateApprovalParams,
-                ),
-            ),
-            cast_to=AgentState,
-        )
-
 
 class AsyncToolsResource(AsyncAPIResource):
     @cached_property
@@ -509,63 +452,6 @@ class AsyncToolsResource(AsyncAPIResource):
             cast_to=ToolExecutionResult,
         )
 
-    async def update_approval(
-        self,
-        tool_name: str,
-        *,
-        agent_id: str,
-        body_requires_approval: bool,
-        query_requires_approval: Optional[bool] | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Optional[AgentState]:
-        """
-        Modify the approval requirement for a tool attached to an agent.
-
-        Accepts requires_approval via request body (preferred) or query parameter
-        (deprecated).
-
-        Args:
-          agent_id: The ID of the agent in the format 'agent-<uuid4>'
-
-          body_requires_approval: Whether the tool requires approval before execution
-
-          query_requires_approval: Whether the tool requires approval before execution
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        if not tool_name:
-            raise ValueError(f"Expected a non-empty value for `tool_name` but received {tool_name!r}")
-        return await self._patch(
-            path_template("/v1/agents/{agent_id}/tools/approval/{tool_name}", agent_id=agent_id, tool_name=tool_name),
-            body=await async_maybe_transform(
-                {"body_requires_approval": body_requires_approval}, tool_update_approval_params.ToolUpdateApprovalParams
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform(
-                    {"query_requires_approval": query_requires_approval},
-                    tool_update_approval_params.ToolUpdateApprovalParams,
-                ),
-            ),
-            cast_to=AgentState,
-        )
-
 
 class ToolsResourceWithRawResponse:
     def __init__(self, tools: ToolsResource) -> None:
@@ -582,9 +468,6 @@ class ToolsResourceWithRawResponse:
         )
         self.run = to_raw_response_wrapper(
             tools.run,
-        )
-        self.update_approval = to_raw_response_wrapper(
-            tools.update_approval,
         )
 
 
@@ -604,9 +487,6 @@ class AsyncToolsResourceWithRawResponse:
         self.run = async_to_raw_response_wrapper(
             tools.run,
         )
-        self.update_approval = async_to_raw_response_wrapper(
-            tools.update_approval,
-        )
 
 
 class ToolsResourceWithStreamingResponse:
@@ -625,9 +505,6 @@ class ToolsResourceWithStreamingResponse:
         self.run = to_streamed_response_wrapper(
             tools.run,
         )
-        self.update_approval = to_streamed_response_wrapper(
-            tools.update_approval,
-        )
 
 
 class AsyncToolsResourceWithStreamingResponse:
@@ -645,7 +522,4 @@ class AsyncToolsResourceWithStreamingResponse:
         )
         self.run = async_to_streamed_response_wrapper(
             tools.run,
-        )
-        self.update_approval = async_to_streamed_response_wrapper(
-            tools.update_approval,
         )

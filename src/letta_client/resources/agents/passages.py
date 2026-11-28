@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Union, Optional
 from datetime import datetime
-from typing_extensions import Literal
 
 import httpx
 
@@ -19,10 +18,9 @@ from ..._response import (
     async_to_streamed_response_wrapper,
 )
 from ..._base_client import make_request_options
-from ...types.agents import passage_list_params, passage_create_params, passage_search_params
+from ...types.agents import passage_list_params, passage_create_params
 from ...types.agents.passage_list_response import PassageListResponse
 from ...types.agents.passage_create_response import PassageCreateResponse
-from ...types.agents.passage_search_response import PassageSearchResponse
 
 __all__ = ["PassagesResource", "AsyncPassagesResource"]
 
@@ -201,80 +199,6 @@ class PassagesResource(SyncAPIResource):
             cast_to=object,
         )
 
-    def search(
-        self,
-        agent_id: str,
-        *,
-        query: str,
-        end_datetime: Union[str, datetime, None] | Omit = omit,
-        start_datetime: Union[str, datetime, None] | Omit = omit,
-        tag_match_mode: Literal["any", "all"] | Omit = omit,
-        tags: Optional[SequenceNotStr[str]] | Omit = omit,
-        top_k: Optional[int] | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> PassageSearchResponse:
-        """
-        Search archival memory using semantic (embedding-based) search with optional
-        temporal filtering.
-
-        This endpoint allows manual triggering of archival memory searches, enabling
-        users to query an agent's archival memory store directly via the API. The search
-        uses the same functionality as the agent's archival_memory_search tool but is
-        accessible for external API usage.
-
-        Args:
-          agent_id: The ID of the agent in the format 'agent-<uuid4>'
-
-          query: String to search for using semantic similarity
-
-          end_datetime: Filter results to passages created before this datetime
-
-          start_datetime: Filter results to passages created after this datetime
-
-          tag_match_mode: How to match tags - 'any' to match passages with any of the tags, 'all' to match
-              only passages with all tags
-
-          tags: Optional list of tags to filter search results
-
-          top_k: Maximum number of results to return. Uses system default if not specified
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        return self._get(
-            path_template("/v1/agents/{agent_id}/archival-memory/search", agent_id=agent_id),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "query": query,
-                        "end_datetime": end_datetime,
-                        "start_datetime": start_datetime,
-                        "tag_match_mode": tag_match_mode,
-                        "tags": tags,
-                        "top_k": top_k,
-                    },
-                    passage_search_params.PassageSearchParams,
-                ),
-            ),
-            cast_to=PassageSearchResponse,
-        )
-
 
 class AsyncPassagesResource(AsyncAPIResource):
     @cached_property
@@ -450,80 +374,6 @@ class AsyncPassagesResource(AsyncAPIResource):
             cast_to=object,
         )
 
-    async def search(
-        self,
-        agent_id: str,
-        *,
-        query: str,
-        end_datetime: Union[str, datetime, None] | Omit = omit,
-        start_datetime: Union[str, datetime, None] | Omit = omit,
-        tag_match_mode: Literal["any", "all"] | Omit = omit,
-        tags: Optional[SequenceNotStr[str]] | Omit = omit,
-        top_k: Optional[int] | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> PassageSearchResponse:
-        """
-        Search archival memory using semantic (embedding-based) search with optional
-        temporal filtering.
-
-        This endpoint allows manual triggering of archival memory searches, enabling
-        users to query an agent's archival memory store directly via the API. The search
-        uses the same functionality as the agent's archival_memory_search tool but is
-        accessible for external API usage.
-
-        Args:
-          agent_id: The ID of the agent in the format 'agent-<uuid4>'
-
-          query: String to search for using semantic similarity
-
-          end_datetime: Filter results to passages created before this datetime
-
-          start_datetime: Filter results to passages created after this datetime
-
-          tag_match_mode: How to match tags - 'any' to match passages with any of the tags, 'all' to match
-              only passages with all tags
-
-          tags: Optional list of tags to filter search results
-
-          top_k: Maximum number of results to return. Uses system default if not specified
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        return await self._get(
-            path_template("/v1/agents/{agent_id}/archival-memory/search", agent_id=agent_id),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform(
-                    {
-                        "query": query,
-                        "end_datetime": end_datetime,
-                        "start_datetime": start_datetime,
-                        "tag_match_mode": tag_match_mode,
-                        "tags": tags,
-                        "top_k": top_k,
-                    },
-                    passage_search_params.PassageSearchParams,
-                ),
-            ),
-            cast_to=PassageSearchResponse,
-        )
-
 
 class PassagesResourceWithRawResponse:
     def __init__(self, passages: PassagesResource) -> None:
@@ -537,9 +387,6 @@ class PassagesResourceWithRawResponse:
         )
         self.delete = to_raw_response_wrapper(
             passages.delete,
-        )
-        self.search = to_raw_response_wrapper(
-            passages.search,
         )
 
 
@@ -556,9 +403,6 @@ class AsyncPassagesResourceWithRawResponse:
         self.delete = async_to_raw_response_wrapper(
             passages.delete,
         )
-        self.search = async_to_raw_response_wrapper(
-            passages.search,
-        )
 
 
 class PassagesResourceWithStreamingResponse:
@@ -574,9 +418,6 @@ class PassagesResourceWithStreamingResponse:
         self.delete = to_streamed_response_wrapper(
             passages.delete,
         )
-        self.search = to_streamed_response_wrapper(
-            passages.search,
-        )
 
 
 class AsyncPassagesResourceWithStreamingResponse:
@@ -591,7 +432,4 @@ class AsyncPassagesResourceWithStreamingResponse:
         )
         self.delete = async_to_streamed_response_wrapper(
             passages.delete,
-        )
-        self.search = async_to_streamed_response_wrapper(
-            passages.search,
         )

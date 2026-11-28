@@ -6,8 +6,6 @@ from .goal import Goal as Goal
 from .step import Step as Step
 from .tool import Tool as Tool
 from .model import Model as Model
-from .folder import Folder as Folder
-from .archive import Archive as Archive
 from .monitor import Monitor as Monitor
 from .passage import Passage as Passage
 from .subagent import Subagent as Subagent
@@ -43,7 +41,6 @@ from .provider_category import ProviderCategory as ProviderCategory
 from .tag_list_response import TagListResponse as TagListResponse
 from .continue_tool_rule import ContinueToolRule as ContinueToolRule
 from .create_block_param import CreateBlockParam as CreateBlockParam
-from .folder_list_params import FolderListParams as FolderListParams
 from .goal_create_params import GoalCreateParams as GoalCreateParams
 from .goal_list_response import GoalListResponse as GoalListResponse
 from .goal_update_params import GoalUpdateParams as GoalUpdateParams
@@ -53,11 +50,9 @@ from .tool_search_params import ToolSearchParams as ToolSearchParams
 from .tool_search_result import ToolSearchResult as ToolSearchResult
 from .tool_update_params import ToolUpdateParams as ToolUpdateParams
 from .tool_upsert_params import ToolUpsertParams as ToolUpsertParams
-from .vector_db_provider import VectorDBProvider as VectorDBProvider
 from .xai_model_settings import XaiModelSettings as XaiModelSettings
 from .agent_create_params import AgentCreateParams as AgentCreateParams
 from .agent_update_params import AgentUpdateParams as AgentUpdateParams
-from .archive_list_params import ArchiveListParams as ArchiveListParams
 from .block_create_params import BlockCreateParams as BlockCreateParams
 from .block_update_params import BlockUpdateParams as BlockUpdateParams
 from .groq_model_settings import GroqModelSettings as GroqModelSettings
@@ -66,16 +61,12 @@ from .model_list_response import ModelListResponse as ModelListResponse
 from .monitor_list_params import MonitorListParams as MonitorListParams
 from .tool_return_message import ToolReturnMessage as ToolReturnMessage
 from .azure_model_settings import AzureModelSettings as AzureModelSettings
-from .folder_create_params import FolderCreateParams as FolderCreateParams
-from .folder_update_params import FolderUpdateParams as FolderUpdateParams
 from .init_tool_rule_param import InitToolRuleParam as InitToolRuleParam
 from .message_create_param import MessageCreateParam as MessageCreateParam
 from .subagent_list_params import SubagentListParams as SubagentListParams
 from .text_response_format import TextResponseFormat as TextResponseFormat
 from .tool_search_response import ToolSearchResponse as ToolSearchResponse
 from .agent_retrieve_params import AgentRetrieveParams as AgentRetrieveParams
-from .archive_create_params import ArchiveCreateParams as ArchiveCreateParams
-from .archive_update_params import ArchiveUpdateParams as ArchiveUpdateParams
 from .child_tool_rule_param import ChildToolRuleParam as ChildToolRuleParam
 from .conditional_tool_rule import ConditionalToolRule as ConditionalToolRule
 from .message_list_response import MessageListResponse as MessageListResponse
@@ -85,7 +76,6 @@ from .monitor_list_response import MonitorListResponse as MonitorListResponse
 from .monitor_update_params import MonitorUpdateParams as MonitorUpdateParams
 from .npm_requirement_param import NpmRequirementParam as NpmRequirementParam
 from .openai_model_settings import OpenAIModelSettings as OpenAIModelSettings
-from .passage_search_params import PassageSearchParams as PassageSearchParams
 from .pip_requirement_param import PipRequirementParam as PipRequirementParam
 from .agent_recompile_params import AgentRecompileParams as AgentRecompileParams
 from .bedrock_model_settings import BedrockModelSettings as BedrockModelSettings
@@ -98,11 +88,8 @@ from .agent_retrieve_response import AgentRetrieveResponse as AgentRetrieveRespo
 from .deepseek_model_settings import DeepseekModelSettings as DeepseekModelSettings
 from .environment_list_params import EnvironmentListParams as EnvironmentListParams
 from .message_search_response import MessageSearchResponse as MessageSearchResponse
-from .passage_search_response import PassageSearchResponse as PassageSearchResponse
 from .together_model_settings import TogetherModelSettings as TogetherModelSettings
 from .access_token_list_params import AccessTokenListParams as AccessTokenListParams
-from .agent_export_file_params import AgentExportFileParams as AgentExportFileParams
-from .agent_import_file_params import AgentImportFileParams as AgentImportFileParams
 from .agent_recompile_response import AgentRecompileResponse as AgentRecompileResponse
 from .anthropic_model_settings import AnthropicModelSettings as AnthropicModelSettings
 from .continue_tool_rule_param import ContinueToolRuleParam as ContinueToolRuleParam
@@ -122,8 +109,6 @@ from .access_token_create_params import AccessTokenCreateParams as AccessTokenCr
 from .access_token_delete_params import AccessTokenDeleteParams as AccessTokenDeleteParams
 from .access_token_list_response import AccessTokenListResponse as AccessTokenListResponse
 from .agent_environment_variable import AgentEnvironmentVariable as AgentEnvironmentVariable
-from .agent_export_file_response import AgentExportFileResponse as AgentExportFileResponse
-from .agent_import_file_response import AgentImportFileResponse as AgentImportFileResponse
 from .azure_model_settings_param import AzureModelSettingsParam as AzureModelSettingsParam
 from .conversation_cancel_params import ConversationCancelParams as ConversationCancelParams
 from .conversation_create_params import ConversationCreateParams as ConversationCreateParams

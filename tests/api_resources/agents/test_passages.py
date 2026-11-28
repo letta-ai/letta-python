@@ -13,7 +13,6 @@ from letta_client._utils import parse_datetime
 from letta_client.types.agents import (
     PassageListResponse,
     PassageCreateResponse,
-    PassageSearchResponse,
 )
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
@@ -186,66 +185,6 @@ class TestPassages:
                 agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
             )
 
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_search(self, client: Letta) -> None:
-        passage = client.agents.passages.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-        )
-        assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_search_with_all_params(self, client: Letta) -> None:
-        passage = client.agents.passages.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-            end_datetime=parse_datetime("2019-12-27T18:11:19.117Z"),
-            start_datetime=parse_datetime("2019-12-27T18:11:19.117Z"),
-            tag_match_mode="any",
-            tags=["string", "string"],
-            top_k=0,
-        )
-        assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_raw_response_search(self, client: Letta) -> None:
-        response = client.agents.passages.with_raw_response.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        passage = response.parse()
-        assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_streaming_response_search(self, client: Letta) -> None:
-        with client.agents.passages.with_streaming_response.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            passage = response.parse()
-            assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_path_params_search(self, client: Letta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            client.agents.passages.with_raw_response.search(
-                agent_id="",
-                query="query",
-            )
-
 
 class TestAsyncPassages:
     parametrize = pytest.mark.parametrize(
@@ -414,64 +353,4 @@ class TestAsyncPassages:
             await async_client.agents.passages.with_raw_response.delete(
                 memory_id="",
                 agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_search(self, async_client: AsyncLetta) -> None:
-        passage = await async_client.agents.passages.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-        )
-        assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_search_with_all_params(self, async_client: AsyncLetta) -> None:
-        passage = await async_client.agents.passages.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-            end_datetime=parse_datetime("2019-12-27T18:11:19.117Z"),
-            start_datetime=parse_datetime("2019-12-27T18:11:19.117Z"),
-            tag_match_mode="any",
-            tags=["string", "string"],
-            top_k=0,
-        )
-        assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_raw_response_search(self, async_client: AsyncLetta) -> None:
-        response = await async_client.agents.passages.with_raw_response.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        passage = await response.parse()
-        assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_streaming_response_search(self, async_client: AsyncLetta) -> None:
-        async with async_client.agents.passages.with_streaming_response.search(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            query="query",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            passage = await response.parse()
-            assert_matches_type(PassageSearchResponse, passage, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_path_params_search(self, async_client: AsyncLetta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            await async_client.agents.passages.with_raw_response.search(
-                agent_id="",
-                query="query",
             )

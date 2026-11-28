@@ -44,8 +44,6 @@ from letta_client.types import (
     TogetherModelSettings,
     XaiModelSettings,
     AgentRetrieveResponse,
-    AgentExportFileResponse,
-    AgentImportFileResponse,
     AgentRecompileResponse,
 )
 ```
@@ -57,8 +55,6 @@ Methods:
 - <code title="patch /v1/agents/{agent_id}">client.agents.<a href="./src/letta_client/resources/agents/agents.py">update</a>(agent_id, \*\*<a href="src/letta_client/types/agent_update_params.py">params</a>) -> <a href="./src/letta_client/types/agent_state.py">AgentState</a></code>
 - <code title="get /v1/agents/">client.agents.<a href="./src/letta_client/resources/agents/agents.py">list</a>(\*\*<a href="src/letta_client/types/agent_list_params.py">params</a>) -> <a href="./src/letta_client/types/agent_state.py">SyncArrayPage[AgentState]</a></code>
 - <code title="delete /v1/agents/{agent_id}">client.agents.<a href="./src/letta_client/resources/agents/agents.py">delete</a>(agent_id) -> object</code>
-- <code title="get /v1/agents/{agent_id}/export">client.agents.<a href="./src/letta_client/resources/agents/agents.py">export_file</a>(agent_id, \*\*<a href="src/letta_client/types/agent_export_file_params.py">params</a>) -> str</code>
-- <code title="post /v1/agents/import">client.agents.<a href="./src/letta_client/resources/agents/agents.py">import_file</a>(\*\*<a href="src/letta_client/types/agent_import_file_params.py">params</a>) -> <a href="./src/letta_client/types/agent_import_file_response.py">AgentImportFileResponse</a></code>
 - <code title="post /v1/agents/{agent_id}/recompile">client.agents.<a href="./src/letta_client/resources/agents/agents.py">recompile</a>(agent_id, \*\*<a href="src/letta_client/types/agent_recompile_params.py">params</a>) -> str</code>
 
 ## Messages
@@ -116,7 +112,6 @@ Methods:
 - <code title="get /v1/agents/{agent_id}/messages">client.agents.messages.<a href="./src/letta_client/resources/agents/messages.py">list</a>(agent_id, \*\*<a href="src/letta_client/types/agents/message_list_params.py">params</a>) -> <a href="./src/letta_client/types/agents/message.py">SyncArrayPage[Message]</a></code>
 - <code title="post /v1/agents/{agent_id}/messages/cancel">client.agents.messages.<a href="./src/letta_client/resources/agents/messages.py">cancel</a>(agent_id, \*\*<a href="src/letta_client/types/agents/message_cancel_params.py">params</a>) -> <a href="./src/letta_client/types/agents/message_cancel_response.py">MessageCancelResponse</a></code>
 - <code title="post /v1/agents/{agent_id}/summarize">client.agents.messages.<a href="./src/letta_client/resources/agents/messages.py">compact</a>(agent_id, \*\*<a href="src/letta_client/types/agents/message_compact_params.py">params</a>) -> <a href="./src/letta_client/types/conversations/compaction_response.py">CompactionResponse</a></code>
-- <code title="post /v1/agents/{agent_id}/messages/async">client.agents.messages.<a href="./src/letta_client/resources/agents/messages.py">create_async</a>(agent_id, \*\*<a href="src/letta_client/types/agents/message_create_async_params.py">params</a>) -> <a href="./src/letta_client/types/agents/run.py">Run</a></code>
 - <code title="patch /v1/agents/{agent_id}/reset-messages">client.agents.messages.<a href="./src/letta_client/resources/agents/messages.py">reset</a>(agent_id, \*\*<a href="src/letta_client/types/agents/message_reset_params.py">params</a>) -> <a href="./src/letta_client/types/agent_state.py">Optional[AgentState]</a></code>
 - <code title="post /v1/agents/{agent_id}/messages/stream">client.agents.messages.<a href="./src/letta_client/resources/agents/messages.py">stream</a>(agent_id, \*\*<a href="src/letta_client/types/agents/message_stream_params.py">params</a>) -> <a href="./src/letta_client/types/agents/letta_streaming_response.py">LettaStreamingResponse</a></code>
 
@@ -170,54 +165,13 @@ Methods:
 - <code title="patch /v1/agents/{agent_id}/tools/attach/{tool_id}">client.agents.tools.<a href="./src/letta_client/resources/agents/tools.py">attach</a>(tool_id, \*, agent_id) -> <a href="./src/letta_client/types/agent_state.py">Optional[AgentState]</a></code>
 - <code title="patch /v1/agents/{agent_id}/tools/detach/{tool_id}">client.agents.tools.<a href="./src/letta_client/resources/agents/tools.py">detach</a>(tool_id, \*, agent_id) -> <a href="./src/letta_client/types/agent_state.py">Optional[AgentState]</a></code>
 - <code title="post /v1/agents/{agent_id}/tools/{tool_name}/run">client.agents.tools.<a href="./src/letta_client/resources/agents/tools.py">run</a>(tool_name, \*, agent_id, \*\*<a href="src/letta_client/types/agents/tool_run_params.py">params</a>) -> <a href="./src/letta_client/types/agents/tool_execution_result.py">ToolExecutionResult</a></code>
-- <code title="patch /v1/agents/{agent_id}/tools/approval/{tool_name}">client.agents.tools.<a href="./src/letta_client/resources/agents/tools.py">update_approval</a>(tool_name, \*, agent_id, \*\*<a href="src/letta_client/types/agents/tool_update_approval_params.py">params</a>) -> <a href="./src/letta_client/types/agent_state.py">Optional[AgentState]</a></code>
-
-## Folders
-
-Types:
-
-```python
-from letta_client.types.agents import FolderListResponse
-```
-
-Methods:
-
-- <code title="get /v1/agents/{agent_id}/folders">client.agents.folders.<a href="./src/letta_client/resources/agents/folders.py">list</a>(agent_id, \*\*<a href="src/letta_client/types/agents/folder_list_params.py">params</a>) -> <a href="./src/letta_client/types/agents/folder_list_response.py">SyncArrayPage[FolderListResponse]</a></code>
-- <code title="patch /v1/agents/{agent_id}/folders/attach/{folder_id}">client.agents.folders.<a href="./src/letta_client/resources/agents/folders.py">attach</a>(folder_id, \*, agent_id) -> <a href="./src/letta_client/types/agent_state.py">Optional[AgentState]</a></code>
-- <code title="patch /v1/agents/{agent_id}/folders/detach/{folder_id}">client.agents.folders.<a href="./src/letta_client/resources/agents/folders.py">detach</a>(folder_id, \*, agent_id) -> <a href="./src/letta_client/types/agent_state.py">Optional[AgentState]</a></code>
-
-## Files
-
-Types:
-
-```python
-from letta_client.types.agents import FileListResponse, FileCloseAllResponse, FileOpenResponse
-```
-
-Methods:
-
-- <code title="get /v1/agents/{agent_id}/files">client.agents.files.<a href="./src/letta_client/resources/agents/files.py">list</a>(agent_id, \*\*<a href="src/letta_client/types/agents/file_list_params.py">params</a>) -> <a href="./src/letta_client/types/agents/file_list_response.py">SyncNextFilesPage[FileListResponse]</a></code>
-- <code title="patch /v1/agents/{agent_id}/files/{file_id}/close">client.agents.files.<a href="./src/letta_client/resources/agents/files.py">close</a>(file_id, \*, agent_id) -> object</code>
-- <code title="patch /v1/agents/{agent_id}/files/close-all">client.agents.files.<a href="./src/letta_client/resources/agents/files.py">close_all</a>(agent_id) -> <a href="./src/letta_client/types/agents/file_close_all_response.py">FileCloseAllResponse</a></code>
-- <code title="patch /v1/agents/{agent_id}/files/{file_id}/open">client.agents.files.<a href="./src/letta_client/resources/agents/files.py">open</a>(file_id, \*, agent_id) -> <a href="./src/letta_client/types/agents/file_open_response.py">FileOpenResponse</a></code>
-
-## Archives
-
-Methods:
-
-- <code title="patch /v1/agents/{agent_id}/archives/attach/{archive_id}">client.agents.archives.<a href="./src/letta_client/resources/agents/archives.py">attach</a>(archive_id, \*, agent_id) -> object</code>
-- <code title="patch /v1/agents/{agent_id}/archives/detach/{archive_id}">client.agents.archives.<a href="./src/letta_client/resources/agents/archives.py">detach</a>(archive_id, \*, agent_id) -> object</code>
 
 ## Passages
 
 Types:
 
 ```python
-from letta_client.types.agents import (
-    PassageCreateResponse,
-    PassageListResponse,
-    PassageSearchResponse,
-)
+from letta_client.types.agents import PassageCreateResponse, PassageListResponse
 ```
 
 Methods:
@@ -225,14 +179,6 @@ Methods:
 - <code title="post /v1/agents/{agent_id}/archival-memory">client.agents.passages.<a href="./src/letta_client/resources/agents/passages.py">create</a>(agent_id, \*\*<a href="src/letta_client/types/agents/passage_create_params.py">params</a>) -> <a href="./src/letta_client/types/agents/passage_create_response.py">PassageCreateResponse</a></code>
 - <code title="get /v1/agents/{agent_id}/archival-memory">client.agents.passages.<a href="./src/letta_client/resources/agents/passages.py">list</a>(agent_id, \*\*<a href="src/letta_client/types/agents/passage_list_params.py">params</a>) -> <a href="./src/letta_client/types/agents/passage_list_response.py">PassageListResponse</a></code>
 - <code title="delete /v1/agents/{agent_id}/archival-memory/{memory_id}">client.agents.passages.<a href="./src/letta_client/resources/agents/passages.py">delete</a>(memory_id, \*, agent_id) -> object</code>
-- <code title="get /v1/agents/{agent_id}/archival-memory/search">client.agents.passages.<a href="./src/letta_client/resources/agents/passages.py">search</a>(agent_id, \*\*<a href="src/letta_client/types/agents/passage_search_params.py">params</a>) -> <a href="./src/letta_client/types/agents/passage_search_response.py">PassageSearchResponse</a></code>
-
-## Identities
-
-Methods:
-
-- <code title="patch /v1/agents/{agent_id}/identities/attach/{identity_id}">client.agents.identities.<a href="./src/letta_client/resources/agents/identities.py">attach</a>(identity_id, \*, agent_id) -> object</code>
-- <code title="patch /v1/agents/{agent_id}/identities/detach/{identity_id}">client.agents.identities.<a href="./src/letta_client/resources/agents/identities.py">detach</a>(identity_id, \*, agent_id) -> object</code>
 
 # Tools
 
@@ -283,79 +229,6 @@ Methods:
 Methods:
 
 - <code title="get /v1/blocks/{block_id}/agents">client.blocks.agents.<a href="./src/letta_client/resources/blocks/agents.py">list</a>(block_id, \*\*<a href="src/letta_client/types/blocks/agent_list_params.py">params</a>) -> <a href="./src/letta_client/types/agent_state.py">SyncArrayPage[AgentState]</a></code>
-
-# Archives
-
-Types:
-
-```python
-from letta_client.types import Archive, VectorDBProvider
-```
-
-Methods:
-
-- <code title="post /v1/archives/">client.archives.<a href="./src/letta_client/resources/archives/archives.py">create</a>(\*\*<a href="src/letta_client/types/archive_create_params.py">params</a>) -> <a href="./src/letta_client/types/archive.py">Archive</a></code>
-- <code title="get /v1/archives/{archive_id}">client.archives.<a href="./src/letta_client/resources/archives/archives.py">retrieve</a>(archive_id) -> <a href="./src/letta_client/types/archive.py">Archive</a></code>
-- <code title="patch /v1/archives/{archive_id}">client.archives.<a href="./src/letta_client/resources/archives/archives.py">update</a>(archive_id, \*\*<a href="src/letta_client/types/archive_update_params.py">params</a>) -> <a href="./src/letta_client/types/archive.py">Archive</a></code>
-- <code title="get /v1/archives/">client.archives.<a href="./src/letta_client/resources/archives/archives.py">list</a>(\*\*<a href="src/letta_client/types/archive_list_params.py">params</a>) -> <a href="./src/letta_client/types/archive.py">SyncArrayPage[Archive]</a></code>
-- <code title="delete /v1/archives/{archive_id}">client.archives.<a href="./src/letta_client/resources/archives/archives.py">delete</a>(archive_id) -> None</code>
-
-## Passages
-
-Types:
-
-```python
-from letta_client.types.archives import PassageCreateManyResponse
-```
-
-Methods:
-
-- <code title="post /v1/archives/{archive_id}/passages">client.archives.passages.<a href="./src/letta_client/resources/archives/passages.py">create</a>(archive_id, \*\*<a href="src/letta_client/types/archives/passage_create_params.py">params</a>) -> <a href="./src/letta_client/types/passage.py">Passage</a></code>
-- <code title="delete /v1/archives/{archive_id}/passages/{passage_id}">client.archives.passages.<a href="./src/letta_client/resources/archives/passages.py">delete</a>(passage_id, \*, archive_id) -> None</code>
-- <code title="post /v1/archives/{archive_id}/passages/batch">client.archives.passages.<a href="./src/letta_client/resources/archives/passages.py">create_many</a>(archive_id, \*\*<a href="src/letta_client/types/archives/passage_create_many_params.py">params</a>) -> <a href="./src/letta_client/types/archives/passage_create_many_response.py">PassageCreateManyResponse</a></code>
-
-# Folders
-
-Types:
-
-```python
-from letta_client.types import Folder
-```
-
-Methods:
-
-- <code title="post /v1/folders/">client.folders.<a href="./src/letta_client/resources/folders/folders.py">create</a>(\*\*<a href="src/letta_client/types/folder_create_params.py">params</a>) -> <a href="./src/letta_client/types/folder.py">Folder</a></code>
-- <code title="get /v1/folders/{folder_id}">client.folders.<a href="./src/letta_client/resources/folders/folders.py">retrieve</a>(folder_id) -> <a href="./src/letta_client/types/folder.py">Folder</a></code>
-- <code title="patch /v1/folders/{folder_id}">client.folders.<a href="./src/letta_client/resources/folders/folders.py">update</a>(folder_id, \*\*<a href="src/letta_client/types/folder_update_params.py">params</a>) -> <a href="./src/letta_client/types/folder.py">Folder</a></code>
-- <code title="get /v1/folders/">client.folders.<a href="./src/letta_client/resources/folders/folders.py">list</a>(\*\*<a href="src/letta_client/types/folder_list_params.py">params</a>) -> <a href="./src/letta_client/types/folder.py">SyncArrayPage[Folder]</a></code>
-- <code title="delete /v1/folders/{folder_id}">client.folders.<a href="./src/letta_client/resources/folders/folders.py">delete</a>(folder_id) -> object</code>
-
-## Files
-
-Types:
-
-```python
-from letta_client.types.folders import FileRetrieveResponse, FileListResponse, FileUploadResponse
-```
-
-Methods:
-
-- <code title="get /v1/folders/{folder_id}/files/{file_id}">client.folders.files.<a href="./src/letta_client/resources/folders/files.py">retrieve</a>(file_id, \*, folder_id, \*\*<a href="src/letta_client/types/folders/file_retrieve_params.py">params</a>) -> <a href="./src/letta_client/types/folders/file_retrieve_response.py">FileRetrieveResponse</a></code>
-- <code title="get /v1/folders/{folder_id}/files">client.folders.files.<a href="./src/letta_client/resources/folders/files.py">list</a>(folder_id, \*\*<a href="src/letta_client/types/folders/file_list_params.py">params</a>) -> <a href="./src/letta_client/types/folders/file_list_response.py">SyncArrayPage[FileListResponse]</a></code>
-- <code title="delete /v1/folders/{folder_id}/{file_id}">client.folders.files.<a href="./src/letta_client/resources/folders/files.py">delete</a>(file_id, \*, folder_id) -> None</code>
-- <code title="post /v1/folders/{folder_id}/upload">client.folders.files.<a href="./src/letta_client/resources/folders/files.py">upload</a>(folder_id, \*\*<a href="src/letta_client/types/folders/file_upload_params.py">params</a>) -> <a href="./src/letta_client/types/folders/file_upload_response.py">FileUploadResponse</a></code>
-
-## Agents
-
-Types:
-
-```python
-from letta_client.types.folders import AgentListResponse
-```
-
-Methods:
-
-- <code title="get /v1/folders/{folder_id}/agents">client.folders.agents.<a href="./src/letta_client/resources/folders/agents.py">list</a>(folder_id, \*\*<a href="src/letta_client/types/folders/agent_list_params.py">params</a>) -> <a href="./src/letta_client/types/folders/agent_list_response.py">AgentListResponse</a></code>
 
 # Models
 
@@ -472,18 +345,6 @@ Methods:
 
 - <code title="get /v1/runs/{run_id}/steps">client.runs.steps.<a href="./src/letta_client/resources/runs/steps.py">list</a>(run_id, \*\*<a href="src/letta_client/types/runs/step_list_params.py">params</a>) -> <a href="./src/letta_client/types/step.py">SyncArrayPage[Step]</a></code>
 
-## Trace
-
-Types:
-
-```python
-from letta_client.types.runs import TraceRetrieveResponse
-```
-
-Methods:
-
-- <code title="get /v1/runs/{run_id}/trace">client.runs.trace.<a href="./src/letta_client/resources/runs/trace.py">retrieve</a>(run_id, \*\*<a href="src/letta_client/types/runs/trace_retrieve_params.py">params</a>) -> <a href="./src/letta_client/types/runs/trace_retrieve_response.py">TraceRetrieveResponse</a></code>
-
 # Steps
 
 Types:
@@ -570,12 +431,8 @@ Methods:
 Types:
 
 ```python
-from letta_client.types import Passage, PassageSearchResponse
+from letta_client.types import Passage
 ```
-
-Methods:
-
-- <code title="post /v1/passages/search">client.passages.<a href="./src/letta_client/resources/passages.py">search</a>(\*\*<a href="src/letta_client/types/passage_search_params.py">params</a>) -> <a href="./src/letta_client/types/passage_search_response.py">PassageSearchResponse</a></code>
 
 # Goals
 

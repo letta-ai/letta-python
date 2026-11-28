@@ -19,7 +19,6 @@ from .parent_tool_rule import ParentToolRule
 from .stop_reason_type import StopReasonType
 from .continue_tool_rule import ContinueToolRule
 from .terminal_tool_rule import TerminalToolRule
-from .vector_db_provider import VectorDBProvider
 from .xai_model_settings import XaiModelSettings
 from .groq_model_settings import GroqModelSettings
 from .azure_model_settings import AzureModelSettings
@@ -228,7 +227,7 @@ class Source(BaseModel):
     updated_at: Optional[datetime] = None
     """The timestamp when the source was last updated."""
 
-    vector_db_provider: Optional[VectorDBProvider] = None
+    vector_db_provider: Optional[Literal["native", "tpuf", "pinecone"]] = None
     """The vector database provider used for this source's passages"""
 
 
