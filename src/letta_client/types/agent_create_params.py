@@ -702,8 +702,9 @@ class CompactionSettings(TypedDict, total=False):
 
     sliding_window_percentage: float
     """
-    The percentage of the context window to keep post-summarization (only used in
-    sliding window modes).
+    The initial fraction of messages to summarize (only used in sliding window
+    modes). Higher values summarize more aggressively; the fraction can increase in
+    10% steps to fit the token budget.
     """
 
 
