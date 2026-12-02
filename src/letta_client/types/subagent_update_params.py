@@ -23,6 +23,6 @@ class SubagentUpdateParams(TypedDict, total=False):
 
     run_start: Literal[True]
 
-    status: Literal["running", "idle", "completed", "failed", "stopped"]
+    status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"]
 
     worker_session_id: Optional[str]

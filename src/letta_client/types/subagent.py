@@ -44,7 +44,7 @@ class Subagent(BaseModel):
 
     sandbox_size: Optional[str] = None
 
-    status: Literal["running", "idle", "completed", "failed", "stopped"]
+    status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"]
 
     subagent_id: str
 

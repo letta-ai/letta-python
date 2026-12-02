@@ -39,7 +39,7 @@ class SubagentCreateParams(TypedDict, total=False):
 
     sandbox_size: Optional[str]
 
-    status: Literal["running", "idle", "completed", "failed", "stopped"]
+    status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"]
 
     subagent_type: Optional[str]
 

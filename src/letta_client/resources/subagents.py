@@ -62,7 +62,7 @@ class SubagentsResource(SyncAPIResource):
         prompt: Optional[str] | Omit = omit,
         repositories: Optional[SequenceNotStr[str]] | Omit = omit,
         sandbox_size: Optional[str] | Omit = omit,
-        status: Literal["running", "idle", "completed", "failed", "stopped"] | Omit = omit,
+        status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"] | Omit = omit,
         subagent_type: Optional[str] | Omit = omit,
         worker_session_id: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -125,7 +125,7 @@ class SubagentsResource(SyncAPIResource):
         report: str | Omit = omit,
         run_id: str | Omit = omit,
         run_start: Literal[True] | Omit = omit,
-        status: Literal["running", "idle", "completed", "failed", "stopped"] | Omit = omit,
+        status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"] | Omit = omit,
         worker_session_id: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -178,7 +178,7 @@ class SubagentsResource(SyncAPIResource):
         limit: int | Omit = omit,
         parent_agent_id: str | Omit = omit,
         parent_conversation_id: str | Omit = omit,
-        status: Literal["running", "idle", "completed", "failed", "stopped"] | Omit = omit,
+        status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -259,7 +259,7 @@ class AsyncSubagentsResource(AsyncAPIResource):
         prompt: Optional[str] | Omit = omit,
         repositories: Optional[SequenceNotStr[str]] | Omit = omit,
         sandbox_size: Optional[str] | Omit = omit,
-        status: Literal["running", "idle", "completed", "failed", "stopped"] | Omit = omit,
+        status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"] | Omit = omit,
         subagent_type: Optional[str] | Omit = omit,
         worker_session_id: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -322,7 +322,7 @@ class AsyncSubagentsResource(AsyncAPIResource):
         report: str | Omit = omit,
         run_id: str | Omit = omit,
         run_start: Literal[True] | Omit = omit,
-        status: Literal["running", "idle", "completed", "failed", "stopped"] | Omit = omit,
+        status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"] | Omit = omit,
         worker_session_id: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -375,7 +375,7 @@ class AsyncSubagentsResource(AsyncAPIResource):
         limit: int | Omit = omit,
         parent_agent_id: str | Omit = omit,
         parent_conversation_id: str | Omit = omit,
-        status: Literal["running", "idle", "completed", "failed", "stopped"] | Omit = omit,
+        status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,

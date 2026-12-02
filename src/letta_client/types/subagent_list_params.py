@@ -18,4 +18,4 @@ class SubagentListParams(TypedDict, total=False):
 
     parent_conversation_id: str
 
-    status: Literal["running", "idle", "completed", "failed", "stopped"]
+    status: Literal["starting", "running", "idle", "completed", "failed", "stopped", "timed_out"]

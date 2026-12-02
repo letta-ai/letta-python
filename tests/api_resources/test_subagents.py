@@ -48,7 +48,7 @@ class TestSubagents:
             prompt="prompt",
             repositories=["string"],
             sandbox_size="x",
-            status="running",
+            status="starting",
             subagent_type="x",
             worker_session_id="x",
         )
@@ -104,7 +104,7 @@ class TestSubagents:
             report="report",
             run_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             run_start=True,
-            status="running",
+            status="starting",
             worker_session_id="x",
         )
         assert_matches_type(Subagent, subagent, path=["response"])
@@ -158,7 +158,7 @@ class TestSubagents:
             limit=1,
             parent_agent_id="x",
             parent_conversation_id="x",
-            status="running",
+            status="starting",
         )
         assert_matches_type(SubagentListResponse, subagent, path=["response"])
 
@@ -218,7 +218,7 @@ class TestAsyncSubagents:
             prompt="prompt",
             repositories=["string"],
             sandbox_size="x",
-            status="running",
+            status="starting",
             subagent_type="x",
             worker_session_id="x",
         )
@@ -274,7 +274,7 @@ class TestAsyncSubagents:
             report="report",
             run_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             run_start=True,
-            status="running",
+            status="starting",
             worker_session_id="x",
         )
         assert_matches_type(Subagent, subagent, path=["response"])
@@ -328,7 +328,7 @@ class TestAsyncSubagents:
             limit=1,
             parent_agent_id="x",
             parent_conversation_id="x",
-            status="running",
+            status="starting",
         )
         assert_matches_type(SubagentListResponse, subagent, path=["response"])
 
