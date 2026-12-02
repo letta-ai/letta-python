@@ -15,6 +15,14 @@ class SubagentUpdateParams(TypedDict, total=False):
 
     conversation_id: Optional[str]
 
+    expected_run_id: Optional[str]
+
+    report: str
+
+    run_id: str
+
+    run_start: Literal[True]
+
     status: Literal["running", "idle", "completed", "failed", "stopped"]
 
     worker_session_id: Optional[str]

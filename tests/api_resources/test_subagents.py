@@ -100,6 +100,10 @@ class TestSubagents:
             agent_id="x",
             archived=True,
             conversation_id="x",
+            expected_run_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            report="report",
+            run_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            run_start=True,
             status="running",
             worker_session_id="x",
         )
@@ -266,6 +270,10 @@ class TestAsyncSubagents:
             agent_id="x",
             archived=True,
             conversation_id="x",
+            expected_run_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            report="report",
+            run_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            run_start=True,
             status="running",
             worker_session_id="x",
         )

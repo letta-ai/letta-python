@@ -40,6 +40,8 @@ class Subagent(BaseModel):
 
     repositories: Optional[List[str]] = None
 
+    run_id: Optional[str] = None
+
     sandbox_size: Optional[str] = None
 
     status: Literal["running", "idle", "completed", "failed", "stopped"]
