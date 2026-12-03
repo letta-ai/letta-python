@@ -465,6 +465,7 @@ class ConversationsResource(SyncAPIResource):
         is_subagent: bool | Omit = omit,
         name: Optional[str] | Omit = omit,
         summary: Optional[str] | Omit = omit,
+        tags: SequenceNotStr[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -519,6 +520,7 @@ class ConversationsResource(SyncAPIResource):
                     "is_subagent": is_subagent,
                     "name": name,
                     "summary": summary,
+                    "tags": tags,
                 },
                 conversation_fork_params.ConversationForkParams,
             ),
@@ -1086,6 +1088,7 @@ class AsyncConversationsResource(AsyncAPIResource):
         is_subagent: bool | Omit = omit,
         name: Optional[str] | Omit = omit,
         summary: Optional[str] | Omit = omit,
+        tags: SequenceNotStr[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1140,6 +1143,7 @@ class AsyncConversationsResource(AsyncAPIResource):
                     "is_subagent": is_subagent,
                     "name": name,
                     "summary": summary,
+                    "tags": tags,
                 },
                 conversation_fork_params.ConversationForkParams,
             ),

@@ -361,6 +361,7 @@ class TestConversations:
             is_subagent=True,
             name="name",
             summary="summary",
+            tags=["string"],
         )
         assert_matches_type(Conversation, conversation, path=["response"])
 
@@ -858,6 +859,7 @@ class TestAsyncConversations:
             is_subagent=True,
             name="name",
             summary="summary",
+            tags=["string"],
         )
         assert_matches_type(Conversation, conversation, path=["response"])
 

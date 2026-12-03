@@ -28,6 +28,8 @@ class Subagent(BaseModel):
 
     harness: str
 
+    launch_tool: Optional[Literal["agent", "dispatch"]] = None
+
     mcp_config: Optional[Dict[str, object]] = None
 
     api_model_config: Optional[Dict[str, object]] = FieldInfo(alias="model_config", default=None)

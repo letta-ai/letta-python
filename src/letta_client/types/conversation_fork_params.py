@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Optional
 from typing_extensions import TypedDict
 
+from .._types import SequenceNotStr
+
 __all__ = ["ConversationForkParams"]
 
 
@@ -25,3 +27,5 @@ class ConversationForkParams(TypedDict, total=False):
     name: Optional[str]
 
     summary: Optional[str]
+
+    tags: SequenceNotStr[str]
