@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Optional
 from typing_extensions import TypedDict
 
+from .._types import SequenceNotStr
+
 __all__ = ["ConversationForkParams"]
 
 
@@ -17,3 +19,13 @@ class ConversationForkParams(TypedDict, total=False):
 
     message_id: Optional[str]
     """The ID of the message in the format 'message-<uuid4>'"""
+
+    ephemeral: bool
+
+    is_subagent: bool
+
+    name: Optional[str]
+
+    summary: Optional[str]
+
+    tags: SequenceNotStr[str]

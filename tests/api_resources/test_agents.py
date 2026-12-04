@@ -11,7 +11,7 @@ from tests.utils import assert_matches_type
 from letta_client import Letta, AsyncLetta
 from letta_client.types import (
     AgentState,
-    AgentImportFileResponse,
+    AgentRetrieveResponse,
 )
 from letta_client._utils import parse_datetime
 from letta_client.pagination import SyncArrayPage, AsyncArrayPage
@@ -87,6 +87,7 @@ class TestAgents:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -113,6 +114,13 @@ class TestAgents:
                 "provider_category": "base",
                 "provider_name": "provider_name",
                 "put_inner_thoughts_in_kwargs": True,
+                "reasoning_capabilities": {
+                    "mandatory": True,
+                    "default_effort": "default_effort",
+                    "default_enabled": True,
+                    "supported_efforts": ["string"],
+                    "supports_max_tokens": True,
+                },
                 "reasoning_effort": "none",
                 "response_format": {"type": "text"},
                 "return_logprobs": True,
@@ -222,7 +230,7 @@ class TestAgents:
         agent = client.agents.retrieve(
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
         )
-        assert_matches_type(AgentState, agent, path=["response"])
+        assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -231,8 +239,9 @@ class TestAgents:
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
             include=["agent.blocks", "agent.identities"],
             include_relationships=["string", "string"],
+            if_none_match="if-none-match",
         )
-        assert_matches_type(AgentState, agent, path=["response"])
+        assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -244,7 +253,7 @@ class TestAgents:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         agent = response.parse()
-        assert_matches_type(AgentState, agent, path=["response"])
+        assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -256,7 +265,7 @@ class TestAgents:
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             agent = response.parse()
-            assert_matches_type(AgentState, agent, path=["response"])
+            assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -340,6 +349,13 @@ class TestAgents:
                 "provider_category": "base",
                 "provider_name": "provider_name",
                 "put_inner_thoughts_in_kwargs": True,
+                "reasoning_capabilities": {
+                    "mandatory": True,
+                    "default_effort": "default_effort",
+                    "default_enabled": True,
+                    "supported_efforts": ["string"],
+                    "supports_max_tokens": True,
+                },
                 "reasoning_effort": "none",
                 "response_format": {"type": "text"},
                 "return_logprobs": True,
@@ -530,115 +546,6 @@ class TestAgents:
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
-    def test_method_export_file(self, client: Letta) -> None:
-        agent = client.agents.export_file(
-            agent_id="agent_id",
-        )
-        assert_matches_type(str, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_export_file_with_all_params(self, client: Letta) -> None:
-        agent = client.agents.export_file(
-            agent_id="agent_id",
-            conversation_id="conversation_id",
-            max_steps=0,
-            scrub_messages=True,
-            use_legacy_format=True,
-        )
-        assert_matches_type(str, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_raw_response_export_file(self, client: Letta) -> None:
-        response = client.agents.with_raw_response.export_file(
-            agent_id="agent_id",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        agent = response.parse()
-        assert_matches_type(str, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_streaming_response_export_file(self, client: Letta) -> None:
-        with client.agents.with_streaming_response.export_file(
-            agent_id="agent_id",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            agent = response.parse()
-            assert_matches_type(str, agent, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_path_params_export_file(self, client: Letta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            client.agents.with_raw_response.export_file(
-                agent_id="",
-            )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_import_file(self, client: Letta) -> None:
-        agent = client.agents.import_file(
-            file=b"Example data",
-        )
-        assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_import_file_with_all_params(self, client: Letta) -> None:
-        agent = client.agents.import_file(
-            file=b"Example data",
-            append_copy_suffix=True,
-            embedding="embedding",
-            env_vars_json="env_vars_json",
-            model="model",
-            name="name",
-            override_embedding_handle="override_embedding_handle",
-            override_existing_tools=True,
-            override_model_handle="override_model_handle",
-            override_name="override_name",
-            project_id="project_id",
-            secrets="secrets",
-            strip_messages=True,
-            x_override_embedding_model="x-override-embedding-model",
-        )
-        assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_raw_response_import_file(self, client: Letta) -> None:
-        response = client.agents.with_raw_response.import_file(
-            file=b"Example data",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        agent = response.parse()
-        assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_streaming_response_import_file(self, client: Letta) -> None:
-        with client.agents.with_streaming_response.import_file(
-            file=b"Example data",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            agent = response.parse()
-            assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
     def test_method_recompile(self, client: Letta) -> None:
         agent = client.agents.recompile(
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
@@ -760,6 +667,7 @@ class TestAsyncAgents:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -786,6 +694,13 @@ class TestAsyncAgents:
                 "provider_category": "base",
                 "provider_name": "provider_name",
                 "put_inner_thoughts_in_kwargs": True,
+                "reasoning_capabilities": {
+                    "mandatory": True,
+                    "default_effort": "default_effort",
+                    "default_enabled": True,
+                    "supported_efforts": ["string"],
+                    "supports_max_tokens": True,
+                },
                 "reasoning_effort": "none",
                 "response_format": {"type": "text"},
                 "return_logprobs": True,
@@ -895,7 +810,7 @@ class TestAsyncAgents:
         agent = await async_client.agents.retrieve(
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
         )
-        assert_matches_type(AgentState, agent, path=["response"])
+        assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -904,8 +819,9 @@ class TestAsyncAgents:
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
             include=["agent.blocks", "agent.identities"],
             include_relationships=["string", "string"],
+            if_none_match="if-none-match",
         )
-        assert_matches_type(AgentState, agent, path=["response"])
+        assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -917,7 +833,7 @@ class TestAsyncAgents:
         assert response.is_closed is True
         assert response.http_request.headers.get("X-Stainless-Lang") == "python"
         agent = await response.parse()
-        assert_matches_type(AgentState, agent, path=["response"])
+        assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
@@ -929,7 +845,7 @@ class TestAsyncAgents:
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
 
             agent = await response.parse()
-            assert_matches_type(AgentState, agent, path=["response"])
+            assert_matches_type(AgentRetrieveResponse, agent, path=["response"])
 
         assert cast(Any, response.is_closed) is True
 
@@ -1013,6 +929,13 @@ class TestAsyncAgents:
                 "provider_category": "base",
                 "provider_name": "provider_name",
                 "put_inner_thoughts_in_kwargs": True,
+                "reasoning_capabilities": {
+                    "mandatory": True,
+                    "default_effort": "default_effort",
+                    "default_enabled": True,
+                    "supported_efforts": ["string"],
+                    "supports_max_tokens": True,
+                },
                 "reasoning_effort": "none",
                 "response_format": {"type": "text"},
                 "return_logprobs": True,
@@ -1200,115 +1123,6 @@ class TestAsyncAgents:
             await async_client.agents.with_raw_response.delete(
                 "",
             )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_export_file(self, async_client: AsyncLetta) -> None:
-        agent = await async_client.agents.export_file(
-            agent_id="agent_id",
-        )
-        assert_matches_type(str, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_export_file_with_all_params(self, async_client: AsyncLetta) -> None:
-        agent = await async_client.agents.export_file(
-            agent_id="agent_id",
-            conversation_id="conversation_id",
-            max_steps=0,
-            scrub_messages=True,
-            use_legacy_format=True,
-        )
-        assert_matches_type(str, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_raw_response_export_file(self, async_client: AsyncLetta) -> None:
-        response = await async_client.agents.with_raw_response.export_file(
-            agent_id="agent_id",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        agent = await response.parse()
-        assert_matches_type(str, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_streaming_response_export_file(self, async_client: AsyncLetta) -> None:
-        async with async_client.agents.with_streaming_response.export_file(
-            agent_id="agent_id",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            agent = await response.parse()
-            assert_matches_type(str, agent, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_path_params_export_file(self, async_client: AsyncLetta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            await async_client.agents.with_raw_response.export_file(
-                agent_id="",
-            )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_import_file(self, async_client: AsyncLetta) -> None:
-        agent = await async_client.agents.import_file(
-            file=b"Example data",
-        )
-        assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_import_file_with_all_params(self, async_client: AsyncLetta) -> None:
-        agent = await async_client.agents.import_file(
-            file=b"Example data",
-            append_copy_suffix=True,
-            embedding="embedding",
-            env_vars_json="env_vars_json",
-            model="model",
-            name="name",
-            override_embedding_handle="override_embedding_handle",
-            override_existing_tools=True,
-            override_model_handle="override_model_handle",
-            override_name="override_name",
-            project_id="project_id",
-            secrets="secrets",
-            strip_messages=True,
-            x_override_embedding_model="x-override-embedding-model",
-        )
-        assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_raw_response_import_file(self, async_client: AsyncLetta) -> None:
-        response = await async_client.agents.with_raw_response.import_file(
-            file=b"Example data",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        agent = await response.parse()
-        assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_streaming_response_import_file(self, async_client: AsyncLetta) -> None:
-        async with async_client.agents.with_streaming_response.import_file(
-            file=b"Example data",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            agent = await response.parse()
-            assert_matches_type(AgentImportFileResponse, agent, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize

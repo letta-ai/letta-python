@@ -12,7 +12,6 @@ from letta_client import Letta, AsyncLetta
 from letta_client.types import AgentState
 from letta_client.pagination import SyncArrayPage, AsyncArrayPage
 from letta_client.types.agents import (
-    Run,
     Message,
     LettaResponse,
     MessageCancelResponse,
@@ -73,6 +72,7 @@ class TestMessages:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -174,6 +174,7 @@ class TestMessages:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -410,102 +411,6 @@ class TestMessages:
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
-    def test_method_create_async(self, client: Letta) -> None:
-        message = client.agents.messages.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-        )
-        assert_matches_type(Run, message, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_create_async_with_all_params(self, client: Letta) -> None:
-        message = client.agents.messages.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            assistant_message_tool_kwarg="assistant_message_tool_kwarg",
-            assistant_message_tool_name="assistant_message_tool_name",
-            callback_url="callback_url",
-            client_skills=[
-                {
-                    "description": "description",
-                    "location": "location",
-                    "name": "name",
-                }
-            ],
-            client_tools=[
-                {
-                    "name": "name",
-                    "description": "description",
-                    "parameters": {"foo": "bar"},
-                }
-            ],
-            enable_thinking="enable_thinking",
-            include_compaction_messages=True,
-            include_return_message_types=["system_message"],
-            input="string",
-            max_steps=0,
-            messages=[
-                {
-                    "content": [
-                        {
-                            "text": "text",
-                            "signature": "signature",
-                            "type": "text",
-                        }
-                    ],
-                    "role": "user",
-                    "batch_item_id": "batch_item_id",
-                    "group_id": "group_id",
-                    "name": "name",
-                    "otid": "otid",
-                    "sender_id": "sender_id",
-                    "type": "message",
-                }
-            ],
-            override_model="override_model",
-            override_system="override_system",
-            return_logprobs=True,
-            return_token_ids=True,
-            top_logprobs=0,
-            use_assistant_message=True,
-        )
-        assert_matches_type(Run, message, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_raw_response_create_async(self, client: Letta) -> None:
-        response = client.agents.messages.with_raw_response.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        message = response.parse()
-        assert_matches_type(Run, message, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_streaming_response_create_async(self, client: Letta) -> None:
-        with client.agents.messages.with_streaming_response.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            message = response.parse()
-            assert_matches_type(Run, message, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_path_params_create_async(self, client: Letta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            client.agents.messages.with_raw_response.create_async(
-                agent_id="",
-            )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
     def test_method_reset(self, client: Letta) -> None:
         message = client.agents.messages.reset(
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
@@ -604,6 +509,7 @@ class TestMessages:
                             }
                         ],
                         "role": "user",
+                        "attribution": {"acting_user_id": "x"},
                         "batch_item_id": "batch_item_id",
                         "group_id": "group_id",
                         "name": "name",
@@ -712,6 +618,7 @@ class TestAsyncMessages:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -813,6 +720,7 @@ class TestAsyncMessages:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -1049,102 +957,6 @@ class TestAsyncMessages:
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
-    async def test_method_create_async(self, async_client: AsyncLetta) -> None:
-        message = await async_client.agents.messages.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-        )
-        assert_matches_type(Run, message, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_create_async_with_all_params(self, async_client: AsyncLetta) -> None:
-        message = await async_client.agents.messages.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            assistant_message_tool_kwarg="assistant_message_tool_kwarg",
-            assistant_message_tool_name="assistant_message_tool_name",
-            callback_url="callback_url",
-            client_skills=[
-                {
-                    "description": "description",
-                    "location": "location",
-                    "name": "name",
-                }
-            ],
-            client_tools=[
-                {
-                    "name": "name",
-                    "description": "description",
-                    "parameters": {"foo": "bar"},
-                }
-            ],
-            enable_thinking="enable_thinking",
-            include_compaction_messages=True,
-            include_return_message_types=["system_message"],
-            input="string",
-            max_steps=0,
-            messages=[
-                {
-                    "content": [
-                        {
-                            "text": "text",
-                            "signature": "signature",
-                            "type": "text",
-                        }
-                    ],
-                    "role": "user",
-                    "batch_item_id": "batch_item_id",
-                    "group_id": "group_id",
-                    "name": "name",
-                    "otid": "otid",
-                    "sender_id": "sender_id",
-                    "type": "message",
-                }
-            ],
-            override_model="override_model",
-            override_system="override_system",
-            return_logprobs=True,
-            return_token_ids=True,
-            top_logprobs=0,
-            use_assistant_message=True,
-        )
-        assert_matches_type(Run, message, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_raw_response_create_async(self, async_client: AsyncLetta) -> None:
-        response = await async_client.agents.messages.with_raw_response.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        message = await response.parse()
-        assert_matches_type(Run, message, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_streaming_response_create_async(self, async_client: AsyncLetta) -> None:
-        async with async_client.agents.messages.with_streaming_response.create_async(
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            message = await response.parse()
-            assert_matches_type(Run, message, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_path_params_create_async(self, async_client: AsyncLetta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            await async_client.agents.messages.with_raw_response.create_async(
-                agent_id="",
-            )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
     async def test_method_reset(self, async_client: AsyncLetta) -> None:
         message = await async_client.agents.messages.reset(
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
@@ -1243,6 +1055,7 @@ class TestAsyncMessages:
                             }
                         ],
                         "role": "user",
+                        "attribution": {"acting_user_id": "x"},
                         "batch_item_id": "batch_item_id",
                         "group_id": "group_id",
                         "name": "name",

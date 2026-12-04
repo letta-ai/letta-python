@@ -24,7 +24,7 @@ from letta_client._types import Omit
 from letta_client._utils import asyncify
 from letta_client._models import BaseModel, FinalRequestOptions
 from letta_client._streaming import Stream, AsyncStream
-from letta_client._exceptions import APIStatusError, APITimeoutError, APIResponseValidationError
+from letta_client._exceptions import APIStatusError, APIResponseValidationError
 from letta_client._base_client import (
     DEFAULT_TIMEOUT,
     HTTPX_DEFAULT_TIMEOUT,
@@ -102,14 +102,6 @@ async def _make_async_iterator(iterable: Iterable[T], counter: Optional[Counter]
         if counter:
             counter.value += 1
         yield item
-
-
-def _get_open_connections(client: Letta | AsyncLetta) -> int:
-    transport = client._client._transport
-    assert isinstance(transport, httpx.HTTPTransport) or isinstance(transport, httpx.AsyncHTTPTransport)
-
-    pool = transport._pool
-    return len(pool._requests)
 
 
 class TestLetta:
@@ -892,25 +884,6 @@ class TestLetta:
         calculated = client._calculate_retry_timeout(remaining_retries, options, headers)
         assert calculated == pytest.approx(timeout, 0.5 * 0.875)  # pyright: ignore[reportUnknownMemberType]
 
-    @mock.patch("letta_client._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
-    @pytest.mark.respx(base_url=base_url)
-    def test_retrying_timeout_errors_doesnt_leak(self, respx_mock: MockRouter, client: Letta) -> None:
-        respx_mock.post("/v1/archives/").mock(side_effect=httpx.TimeoutException("Test timeout error"))
-
-        with pytest.raises(APITimeoutError):
-            client.archives.with_streaming_response.create(name="name").__enter__()
-
-        assert _get_open_connections(client) == 0
-
-    @mock.patch("letta_client._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
-    @pytest.mark.respx(base_url=base_url)
-    def test_retrying_status_errors_doesnt_leak(self, respx_mock: MockRouter, client: Letta) -> None:
-        respx_mock.post("/v1/archives/").mock(return_value=httpx.Response(500))
-
-        with pytest.raises(APIStatusError):
-            client.archives.with_streaming_response.create(name="name").__enter__()
-        assert _get_open_connections(client) == 0
-
     @pytest.mark.parametrize("failures_before_success", [0, 2, 4])
     @mock.patch("letta_client._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
@@ -935,9 +908,9 @@ class TestLetta:
                 return httpx.Response(500)
             return httpx.Response(200)
 
-        respx_mock.post("/v1/archives/").mock(side_effect=retry_handler)
+        respx_mock.get("/v1/agents/").mock(side_effect=retry_handler)
 
-        response = client.archives.with_raw_response.create(name="name")
+        response = client.agents.with_raw_response.list()
 
         assert response.retries_taken == failures_before_success
         assert int(response.http_request.headers.get("x-stainless-retry-count")) == failures_before_success
@@ -957,11 +930,9 @@ class TestLetta:
                 return httpx.Response(500)
             return httpx.Response(200)
 
-        respx_mock.post("/v1/archives/").mock(side_effect=retry_handler)
+        respx_mock.get("/v1/agents/").mock(side_effect=retry_handler)
 
-        response = client.archives.with_raw_response.create(
-            name="name", extra_headers={"x-stainless-retry-count": Omit()}
-        )
+        response = client.agents.with_raw_response.list(extra_headers={"x-stainless-retry-count": Omit()})
 
         assert len(response.http_request.headers.get_list("x-stainless-retry-count")) == 0
 
@@ -982,11 +953,9 @@ class TestLetta:
                 return httpx.Response(500)
             return httpx.Response(200)
 
-        respx_mock.post("/v1/archives/").mock(side_effect=retry_handler)
+        respx_mock.get("/v1/agents/").mock(side_effect=retry_handler)
 
-        response = client.archives.with_raw_response.create(
-            name="name", extra_headers={"x-stainless-retry-count": "42"}
-        )
+        response = client.agents.with_raw_response.list(extra_headers={"x-stainless-retry-count": "42"})
 
         assert response.http_request.headers.get("x-stainless-retry-count") == "42"
 
@@ -1843,25 +1812,6 @@ class TestAsyncLetta:
         calculated = async_client._calculate_retry_timeout(remaining_retries, options, headers)
         assert calculated == pytest.approx(timeout, 0.5 * 0.875)  # pyright: ignore[reportUnknownMemberType]
 
-    @mock.patch("letta_client._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
-    @pytest.mark.respx(base_url=base_url)
-    async def test_retrying_timeout_errors_doesnt_leak(self, respx_mock: MockRouter, async_client: AsyncLetta) -> None:
-        respx_mock.post("/v1/archives/").mock(side_effect=httpx.TimeoutException("Test timeout error"))
-
-        with pytest.raises(APITimeoutError):
-            await async_client.archives.with_streaming_response.create(name="name").__aenter__()
-
-        assert _get_open_connections(async_client) == 0
-
-    @mock.patch("letta_client._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
-    @pytest.mark.respx(base_url=base_url)
-    async def test_retrying_status_errors_doesnt_leak(self, respx_mock: MockRouter, async_client: AsyncLetta) -> None:
-        respx_mock.post("/v1/archives/").mock(return_value=httpx.Response(500))
-
-        with pytest.raises(APIStatusError):
-            await async_client.archives.with_streaming_response.create(name="name").__aenter__()
-        assert _get_open_connections(async_client) == 0
-
     @pytest.mark.parametrize("failures_before_success", [0, 2, 4])
     @mock.patch("letta_client._base_client.BaseClient._calculate_retry_timeout", _low_retry_timeout)
     @pytest.mark.respx(base_url=base_url)
@@ -1886,9 +1836,9 @@ class TestAsyncLetta:
                 return httpx.Response(500)
             return httpx.Response(200)
 
-        respx_mock.post("/v1/archives/").mock(side_effect=retry_handler)
+        respx_mock.get("/v1/agents/").mock(side_effect=retry_handler)
 
-        response = await client.archives.with_raw_response.create(name="name")
+        response = await client.agents.with_raw_response.list()
 
         assert response.retries_taken == failures_before_success
         assert int(response.http_request.headers.get("x-stainless-retry-count")) == failures_before_success
@@ -1910,11 +1860,9 @@ class TestAsyncLetta:
                 return httpx.Response(500)
             return httpx.Response(200)
 
-        respx_mock.post("/v1/archives/").mock(side_effect=retry_handler)
+        respx_mock.get("/v1/agents/").mock(side_effect=retry_handler)
 
-        response = await client.archives.with_raw_response.create(
-            name="name", extra_headers={"x-stainless-retry-count": Omit()}
-        )
+        response = await client.agents.with_raw_response.list(extra_headers={"x-stainless-retry-count": Omit()})
 
         assert len(response.http_request.headers.get_list("x-stainless-retry-count")) == 0
 
@@ -1935,11 +1883,9 @@ class TestAsyncLetta:
                 return httpx.Response(500)
             return httpx.Response(200)
 
-        respx_mock.post("/v1/archives/").mock(side_effect=retry_handler)
+        respx_mock.get("/v1/agents/").mock(side_effect=retry_handler)
 
-        response = await client.archives.with_raw_response.create(
-            name="name", extra_headers={"x-stainless-retry-count": "42"}
-        )
+        response = await client.agents.with_raw_response.list(extra_headers={"x-stainless-retry-count": "42"})
 
         assert response.http_request.headers.get("x-stainless-retry-count") == "42"
 
