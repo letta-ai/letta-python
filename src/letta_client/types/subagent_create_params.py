@@ -27,7 +27,7 @@ class SubagentCreateParams(TypedDict, total=False):
 
     fork_context: bool
 
-    launch_tool: Optional[Literal["agent", "dispatch"]]
+    launch_tool: Optional[Literal["agent", "dispatch", "handoff"]]
 
     mcp_config: Optional[Dict[str, object]]
 

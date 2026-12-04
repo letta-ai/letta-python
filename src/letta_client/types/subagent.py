@@ -28,7 +28,7 @@ class Subagent(BaseModel):
 
     harness: str
 
-    launch_tool: Optional[Literal["agent", "dispatch"]] = None
+    launch_tool: Optional[Literal["agent", "dispatch", "handoff"]] = None
 
     mcp_config: Optional[Dict[str, object]] = None
 
