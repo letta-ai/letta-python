@@ -24,6 +24,10 @@ class Subagent(BaseModel):
 
     description: str
 
+    error_code: Optional[str] = None
+
+    error_message: Optional[str] = None
+
     fork_context: bool
 
     harness: str

@@ -15,6 +15,10 @@ class SubagentUpdateParams(TypedDict, total=False):
 
     conversation_id: Optional[str]
 
+    error_code: Optional[str]
+
+    error_message: Optional[str]
+
     expected_run_id: Optional[str]
 
     report: str
