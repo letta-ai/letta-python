@@ -449,7 +449,15 @@ class CompactionSettings(TypedDict, total=False):
     If none, no clipping is performed.
     """
 
-    mode: Literal["all", "sliding_window", "self_compact_all", "self_compact_sliding_window"]
+    keep_recent_tokens: int
+
+    mode: Literal[
+        "all",
+        "sliding_window",
+        "self_compact_all",
+        "self_compact_sliding_window",
+        "self_compact_sliding_window_fixed_tail",
+    ]
     """The type of summarization technique use."""
 
     model: Optional[str]

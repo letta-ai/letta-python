@@ -627,7 +627,17 @@ class CompactionSettings(BaseModel):
     If none, no clipping is performed.
     """
 
-    mode: Optional[Literal["all", "sliding_window", "self_compact_all", "self_compact_sliding_window"]] = None
+    keep_recent_tokens: Optional[int] = None
+
+    mode: Optional[
+        Literal[
+            "all",
+            "sliding_window",
+            "self_compact_all",
+            "self_compact_sliding_window",
+            "self_compact_sliding_window_fixed_tail",
+        ]
+    ] = None
     """The type of summarization technique use."""
 
     model: Optional[str] = None

@@ -357,6 +357,7 @@ class TestMessages:
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
             compaction_settings={
                 "clip_chars": 0,
+                "keep_recent_tokens": 1,
                 "mode": "all",
                 "model": "model",
                 "model_settings": {
@@ -903,6 +904,7 @@ class TestAsyncMessages:
             agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
             compaction_settings={
                 "clip_chars": 0,
+                "keep_recent_tokens": 1,
                 "mode": "all",
                 "model": "model",
                 "model_settings": {
