@@ -49,35 +49,33 @@ if TYPE_CHECKING:
     from .resources import (
         runs,
         tags,
+        goals,
         steps,
         tools,
         agents,
         blocks,
         models,
-        folders,
-        archives,
         messages,
-        passages,
-        templates,
+        monitors,
+        subagents,
         mcp_servers,
         environments,
         access_tokens,
         conversations,
     )
     from .resources.tags import TagsResource, AsyncTagsResource
+    from .resources.goals import GoalsResource, AsyncGoalsResource
     from .resources.tools import ToolsResource, AsyncToolsResource
     from .resources.messages import MessagesResource, AsyncMessagesResource
-    from .resources.passages import PassagesResource, AsyncPassagesResource
+    from .resources.monitors import MonitorsResource, AsyncMonitorsResource
     from .resources.runs.runs import RunsResource, AsyncRunsResource
+    from .resources.subagents import SubagentsResource, AsyncSubagentsResource
     from .resources.steps.steps import StepsResource, AsyncStepsResource
     from .resources.environments import EnvironmentsResource, AsyncEnvironmentsResource
     from .resources.access_tokens import AccessTokensResource, AsyncAccessTokensResource
     from .resources.agents.agents import AgentsResource, AsyncAgentsResource
     from .resources.blocks.blocks import BlocksResource, AsyncBlocksResource
     from .resources.models.models import ModelsResource, AsyncModelsResource
-    from .resources.folders.folders import FoldersResource, AsyncFoldersResource
-    from .resources.archives.archives import ArchivesResource, AsyncArchivesResource
-    from .resources.templates.templates import TemplatesResource, AsyncTemplatesResource
     from .resources.mcp_servers.mcp_servers import McpServersResource, AsyncMcpServersResource
     from .resources.conversations.conversations import ConversationsResource, AsyncConversationsResource
 
@@ -212,18 +210,6 @@ class Letta(SyncAPIClient):
         return BlocksResource(self)
 
     @cached_property
-    def archives(self) -> ArchivesResource:
-        from .resources.archives import ArchivesResource
-
-        return ArchivesResource(self)
-
-    @cached_property
-    def folders(self) -> FoldersResource:
-        from .resources.folders import FoldersResource
-
-        return FoldersResource(self)
-
-    @cached_property
     def models(self) -> ModelsResource:
         from .resources.models import ModelsResource
 
@@ -248,12 +234,6 @@ class Letta(SyncAPIClient):
         return StepsResource(self)
 
     @cached_property
-    def templates(self) -> TemplatesResource:
-        from .resources.templates import TemplatesResource
-
-        return TemplatesResource(self)
-
-    @cached_property
     def tags(self) -> TagsResource:
         from .resources.tags import TagsResource
 
@@ -266,10 +246,22 @@ class Letta(SyncAPIClient):
         return MessagesResource(self)
 
     @cached_property
-    def passages(self) -> PassagesResource:
-        from .resources.passages import PassagesResource
+    def goals(self) -> GoalsResource:
+        from .resources.goals import GoalsResource
 
-        return PassagesResource(self)
+        return GoalsResource(self)
+
+    @cached_property
+    def subagents(self) -> SubagentsResource:
+        from .resources.subagents import SubagentsResource
+
+        return SubagentsResource(self)
+
+    @cached_property
+    def monitors(self) -> MonitorsResource:
+        from .resources.monitors import MonitorsResource
+
+        return MonitorsResource(self)
 
     @cached_property
     def conversations(self) -> ConversationsResource:
@@ -544,18 +536,6 @@ class AsyncLetta(AsyncAPIClient):
         return AsyncBlocksResource(self)
 
     @cached_property
-    def archives(self) -> AsyncArchivesResource:
-        from .resources.archives import AsyncArchivesResource
-
-        return AsyncArchivesResource(self)
-
-    @cached_property
-    def folders(self) -> AsyncFoldersResource:
-        from .resources.folders import AsyncFoldersResource
-
-        return AsyncFoldersResource(self)
-
-    @cached_property
     def models(self) -> AsyncModelsResource:
         from .resources.models import AsyncModelsResource
 
@@ -580,12 +560,6 @@ class AsyncLetta(AsyncAPIClient):
         return AsyncStepsResource(self)
 
     @cached_property
-    def templates(self) -> AsyncTemplatesResource:
-        from .resources.templates import AsyncTemplatesResource
-
-        return AsyncTemplatesResource(self)
-
-    @cached_property
     def tags(self) -> AsyncTagsResource:
         from .resources.tags import AsyncTagsResource
 
@@ -598,10 +572,22 @@ class AsyncLetta(AsyncAPIClient):
         return AsyncMessagesResource(self)
 
     @cached_property
-    def passages(self) -> AsyncPassagesResource:
-        from .resources.passages import AsyncPassagesResource
+    def goals(self) -> AsyncGoalsResource:
+        from .resources.goals import AsyncGoalsResource
 
-        return AsyncPassagesResource(self)
+        return AsyncGoalsResource(self)
+
+    @cached_property
+    def subagents(self) -> AsyncSubagentsResource:
+        from .resources.subagents import AsyncSubagentsResource
+
+        return AsyncSubagentsResource(self)
+
+    @cached_property
+    def monitors(self) -> AsyncMonitorsResource:
+        from .resources.monitors import AsyncMonitorsResource
+
+        return AsyncMonitorsResource(self)
 
     @cached_property
     def conversations(self) -> AsyncConversationsResource:
@@ -792,18 +778,6 @@ class LettaWithRawResponse:
         return BlocksResourceWithRawResponse(self._client.blocks)
 
     @cached_property
-    def archives(self) -> archives.ArchivesResourceWithRawResponse:
-        from .resources.archives import ArchivesResourceWithRawResponse
-
-        return ArchivesResourceWithRawResponse(self._client.archives)
-
-    @cached_property
-    def folders(self) -> folders.FoldersResourceWithRawResponse:
-        from .resources.folders import FoldersResourceWithRawResponse
-
-        return FoldersResourceWithRawResponse(self._client.folders)
-
-    @cached_property
     def models(self) -> models.ModelsResourceWithRawResponse:
         from .resources.models import ModelsResourceWithRawResponse
 
@@ -828,12 +802,6 @@ class LettaWithRawResponse:
         return StepsResourceWithRawResponse(self._client.steps)
 
     @cached_property
-    def templates(self) -> templates.TemplatesResourceWithRawResponse:
-        from .resources.templates import TemplatesResourceWithRawResponse
-
-        return TemplatesResourceWithRawResponse(self._client.templates)
-
-    @cached_property
     def tags(self) -> tags.TagsResourceWithRawResponse:
         from .resources.tags import TagsResourceWithRawResponse
 
@@ -846,10 +814,22 @@ class LettaWithRawResponse:
         return MessagesResourceWithRawResponse(self._client.messages)
 
     @cached_property
-    def passages(self) -> passages.PassagesResourceWithRawResponse:
-        from .resources.passages import PassagesResourceWithRawResponse
+    def goals(self) -> goals.GoalsResourceWithRawResponse:
+        from .resources.goals import GoalsResourceWithRawResponse
 
-        return PassagesResourceWithRawResponse(self._client.passages)
+        return GoalsResourceWithRawResponse(self._client.goals)
+
+    @cached_property
+    def subagents(self) -> subagents.SubagentsResourceWithRawResponse:
+        from .resources.subagents import SubagentsResourceWithRawResponse
+
+        return SubagentsResourceWithRawResponse(self._client.subagents)
+
+    @cached_property
+    def monitors(self) -> monitors.MonitorsResourceWithRawResponse:
+        from .resources.monitors import MonitorsResourceWithRawResponse
+
+        return MonitorsResourceWithRawResponse(self._client.monitors)
 
     @cached_property
     def conversations(self) -> conversations.ConversationsResourceWithRawResponse:
@@ -899,18 +879,6 @@ class AsyncLettaWithRawResponse:
         return AsyncBlocksResourceWithRawResponse(self._client.blocks)
 
     @cached_property
-    def archives(self) -> archives.AsyncArchivesResourceWithRawResponse:
-        from .resources.archives import AsyncArchivesResourceWithRawResponse
-
-        return AsyncArchivesResourceWithRawResponse(self._client.archives)
-
-    @cached_property
-    def folders(self) -> folders.AsyncFoldersResourceWithRawResponse:
-        from .resources.folders import AsyncFoldersResourceWithRawResponse
-
-        return AsyncFoldersResourceWithRawResponse(self._client.folders)
-
-    @cached_property
     def models(self) -> models.AsyncModelsResourceWithRawResponse:
         from .resources.models import AsyncModelsResourceWithRawResponse
 
@@ -935,12 +903,6 @@ class AsyncLettaWithRawResponse:
         return AsyncStepsResourceWithRawResponse(self._client.steps)
 
     @cached_property
-    def templates(self) -> templates.AsyncTemplatesResourceWithRawResponse:
-        from .resources.templates import AsyncTemplatesResourceWithRawResponse
-
-        return AsyncTemplatesResourceWithRawResponse(self._client.templates)
-
-    @cached_property
     def tags(self) -> tags.AsyncTagsResourceWithRawResponse:
         from .resources.tags import AsyncTagsResourceWithRawResponse
 
@@ -953,10 +915,22 @@ class AsyncLettaWithRawResponse:
         return AsyncMessagesResourceWithRawResponse(self._client.messages)
 
     @cached_property
-    def passages(self) -> passages.AsyncPassagesResourceWithRawResponse:
-        from .resources.passages import AsyncPassagesResourceWithRawResponse
+    def goals(self) -> goals.AsyncGoalsResourceWithRawResponse:
+        from .resources.goals import AsyncGoalsResourceWithRawResponse
 
-        return AsyncPassagesResourceWithRawResponse(self._client.passages)
+        return AsyncGoalsResourceWithRawResponse(self._client.goals)
+
+    @cached_property
+    def subagents(self) -> subagents.AsyncSubagentsResourceWithRawResponse:
+        from .resources.subagents import AsyncSubagentsResourceWithRawResponse
+
+        return AsyncSubagentsResourceWithRawResponse(self._client.subagents)
+
+    @cached_property
+    def monitors(self) -> monitors.AsyncMonitorsResourceWithRawResponse:
+        from .resources.monitors import AsyncMonitorsResourceWithRawResponse
+
+        return AsyncMonitorsResourceWithRawResponse(self._client.monitors)
 
     @cached_property
     def conversations(self) -> conversations.AsyncConversationsResourceWithRawResponse:
@@ -1006,18 +980,6 @@ class LettaWithStreamedResponse:
         return BlocksResourceWithStreamingResponse(self._client.blocks)
 
     @cached_property
-    def archives(self) -> archives.ArchivesResourceWithStreamingResponse:
-        from .resources.archives import ArchivesResourceWithStreamingResponse
-
-        return ArchivesResourceWithStreamingResponse(self._client.archives)
-
-    @cached_property
-    def folders(self) -> folders.FoldersResourceWithStreamingResponse:
-        from .resources.folders import FoldersResourceWithStreamingResponse
-
-        return FoldersResourceWithStreamingResponse(self._client.folders)
-
-    @cached_property
     def models(self) -> models.ModelsResourceWithStreamingResponse:
         from .resources.models import ModelsResourceWithStreamingResponse
 
@@ -1042,12 +1004,6 @@ class LettaWithStreamedResponse:
         return StepsResourceWithStreamingResponse(self._client.steps)
 
     @cached_property
-    def templates(self) -> templates.TemplatesResourceWithStreamingResponse:
-        from .resources.templates import TemplatesResourceWithStreamingResponse
-
-        return TemplatesResourceWithStreamingResponse(self._client.templates)
-
-    @cached_property
     def tags(self) -> tags.TagsResourceWithStreamingResponse:
         from .resources.tags import TagsResourceWithStreamingResponse
 
@@ -1060,10 +1016,22 @@ class LettaWithStreamedResponse:
         return MessagesResourceWithStreamingResponse(self._client.messages)
 
     @cached_property
-    def passages(self) -> passages.PassagesResourceWithStreamingResponse:
-        from .resources.passages import PassagesResourceWithStreamingResponse
+    def goals(self) -> goals.GoalsResourceWithStreamingResponse:
+        from .resources.goals import GoalsResourceWithStreamingResponse
 
-        return PassagesResourceWithStreamingResponse(self._client.passages)
+        return GoalsResourceWithStreamingResponse(self._client.goals)
+
+    @cached_property
+    def subagents(self) -> subagents.SubagentsResourceWithStreamingResponse:
+        from .resources.subagents import SubagentsResourceWithStreamingResponse
+
+        return SubagentsResourceWithStreamingResponse(self._client.subagents)
+
+    @cached_property
+    def monitors(self) -> monitors.MonitorsResourceWithStreamingResponse:
+        from .resources.monitors import MonitorsResourceWithStreamingResponse
+
+        return MonitorsResourceWithStreamingResponse(self._client.monitors)
 
     @cached_property
     def conversations(self) -> conversations.ConversationsResourceWithStreamingResponse:
@@ -1113,18 +1081,6 @@ class AsyncLettaWithStreamedResponse:
         return AsyncBlocksResourceWithStreamingResponse(self._client.blocks)
 
     @cached_property
-    def archives(self) -> archives.AsyncArchivesResourceWithStreamingResponse:
-        from .resources.archives import AsyncArchivesResourceWithStreamingResponse
-
-        return AsyncArchivesResourceWithStreamingResponse(self._client.archives)
-
-    @cached_property
-    def folders(self) -> folders.AsyncFoldersResourceWithStreamingResponse:
-        from .resources.folders import AsyncFoldersResourceWithStreamingResponse
-
-        return AsyncFoldersResourceWithStreamingResponse(self._client.folders)
-
-    @cached_property
     def models(self) -> models.AsyncModelsResourceWithStreamingResponse:
         from .resources.models import AsyncModelsResourceWithStreamingResponse
 
@@ -1149,12 +1105,6 @@ class AsyncLettaWithStreamedResponse:
         return AsyncStepsResourceWithStreamingResponse(self._client.steps)
 
     @cached_property
-    def templates(self) -> templates.AsyncTemplatesResourceWithStreamingResponse:
-        from .resources.templates import AsyncTemplatesResourceWithStreamingResponse
-
-        return AsyncTemplatesResourceWithStreamingResponse(self._client.templates)
-
-    @cached_property
     def tags(self) -> tags.AsyncTagsResourceWithStreamingResponse:
         from .resources.tags import AsyncTagsResourceWithStreamingResponse
 
@@ -1167,10 +1117,22 @@ class AsyncLettaWithStreamedResponse:
         return AsyncMessagesResourceWithStreamingResponse(self._client.messages)
 
     @cached_property
-    def passages(self) -> passages.AsyncPassagesResourceWithStreamingResponse:
-        from .resources.passages import AsyncPassagesResourceWithStreamingResponse
+    def goals(self) -> goals.AsyncGoalsResourceWithStreamingResponse:
+        from .resources.goals import AsyncGoalsResourceWithStreamingResponse
 
-        return AsyncPassagesResourceWithStreamingResponse(self._client.passages)
+        return AsyncGoalsResourceWithStreamingResponse(self._client.goals)
+
+    @cached_property
+    def subagents(self) -> subagents.AsyncSubagentsResourceWithStreamingResponse:
+        from .resources.subagents import AsyncSubagentsResourceWithStreamingResponse
+
+        return AsyncSubagentsResourceWithStreamingResponse(self._client.subagents)
+
+    @cached_property
+    def monitors(self) -> monitors.AsyncMonitorsResourceWithStreamingResponse:
+        from .resources.monitors import AsyncMonitorsResourceWithStreamingResponse
+
+        return AsyncMonitorsResourceWithStreamingResponse(self._client.monitors)
 
     @cached_property
     def conversations(self) -> conversations.AsyncConversationsResourceWithStreamingResponse:

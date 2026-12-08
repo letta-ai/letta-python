@@ -28,9 +28,7 @@ from ...types.agents import (
     message_create_params,
     message_stream_params,
     message_compact_params,
-    message_create_async_params,
 )
-from ...types.agents.run import Run
 from ...types.agent_state import AgentState
 from ...types.agents.message import Message
 from ...types.agents.message_type import MessageType
@@ -99,11 +97,9 @@ class MessagesResource(SyncAPIResource):
         This endpoint accepts a
         message from a user and processes it through the agent.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`. Concurrent requests for the same
+        agent are rejected with HTTP 409 while the active run owns the lock.
 
         The response format is controlled by the `streaming` field in the request body:
 
@@ -233,11 +229,9 @@ class MessagesResource(SyncAPIResource):
         This endpoint accepts a
         message from a user and processes it through the agent.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`. Concurrent requests for the same
+        agent are rejected with HTTP 409 while the active run owns the lock.
 
         The response format is controlled by the `streaming` field in the request body:
 
@@ -367,11 +361,9 @@ class MessagesResource(SyncAPIResource):
         This endpoint accepts a
         message from a user and processes it through the agent.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`. Concurrent requests for the same
+        agent are rejected with HTTP 409 while the active run owns the lock.
 
         The response format is controlled by the `streaming` field in the request body:
 
@@ -717,148 +709,6 @@ class MessagesResource(SyncAPIResource):
             cast_to=CompactionResponse,
         )
 
-    def create_async(
-        self,
-        agent_id: str,
-        *,
-        assistant_message_tool_kwarg: str | Omit = omit,
-        assistant_message_tool_name: str | Omit = omit,
-        callback_url: Optional[str] | Omit = omit,
-        client_skills: Optional[Iterable[message_create_async_params.ClientSkill]] | Omit = omit,
-        client_tools: Optional[Iterable[message_create_async_params.ClientTool]] | Omit = omit,
-        enable_thinking: str | Omit = omit,
-        include_compaction_messages: bool | Omit = omit,
-        include_return_message_types: Optional[List[MessageType]] | Omit = omit,
-        input: Union[str, Iterable[message_create_async_params.InputUnionMember1], None] | Omit = omit,
-        max_steps: int | Omit = omit,
-        messages: Optional[Iterable[message_create_async_params.Message]] | Omit = omit,
-        override_model: Optional[str] | Omit = omit,
-        override_system: Optional[str] | Omit = omit,
-        return_logprobs: bool | Omit = omit,
-        return_token_ids: bool | Omit = omit,
-        top_logprobs: Optional[int] | Omit = omit,
-        use_assistant_message: bool | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Run:
-        """Asynchronously process a user message and return a run object.
-
-        The actual
-        processing happens in the background, and the status can be checked using the
-        run ID.
-
-        This is "asynchronous" in the sense that it's a background run and explicitly
-        must be fetched by the run ID.
-
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
-
-        Args:
-          agent_id: The ID of the agent in the format 'agent-<uuid4>'
-
-          assistant_message_tool_kwarg: The name of the message argument in the designated message tool. Still supported
-              for legacy agent types, but deprecated for letta_v1_agent onward.
-
-          assistant_message_tool_name: The name of the designated message tool. Still supported for legacy agent types,
-              but deprecated for letta_v1_agent onward.
-
-          callback_url: Optional callback URL to POST to when the job completes
-
-          client_skills: Client-side skills available in the environment. These are rendered in the
-              system prompt's available skills section alongside agent-scoped skills from
-              MemFS.
-
-          client_tools: Client-side tools that the agent can call. When the agent calls a client-side
-              tool, execution pauses and returns control to the client to execute the tool and
-              provide the result via a ToolReturn.
-
-          enable_thinking: If set to True, enables reasoning before responses or tool calls from the agent.
-
-          include_compaction_messages: If True, compaction events emit structured `SummaryMessage` and `EventMessage`
-              types. If False (default), compaction messages are not included in the response.
-
-          include_return_message_types: Only return specified message types in the response. If `None` (default) returns
-              all messages.
-
-          input:
-              Syntactic sugar for a single user message. Equivalent to messages=[{'role':
-              'user', 'content': input}].
-
-          max_steps: Maximum number of steps the agent should take to process the request.
-
-          messages: The messages to be sent to the agent.
-
-          override_model: Model handle to use for this request instead of the agent's default model. This
-              allows sending a message to a different model without changing the agent's
-              configuration.
-
-          override_system: Optional per-request system prompt override. When set, this is passed directly
-              to the underlying LLM request and bypasses the persisted/compiled system message
-              for that request.
-
-          return_logprobs: If True, returns log probabilities of the output tokens in the response. Useful
-              for RL training. Only supported for OpenAI-compatible providers (including
-              SGLang).
-
-          return_token_ids: If True, returns token IDs and logprobs for ALL LLM generations in the agent
-              step, not just the last one. Uses SGLang native /generate endpoint. Returns
-              'turns' field with TurnTokenData for each assistant/tool turn. Required for
-              proper multi-turn RL training with loss masking.
-
-          top_logprobs: Number of most likely tokens to return at each position (0-20). Requires
-              return_logprobs=True.
-
-          use_assistant_message: Whether the server should parse specific tool call arguments (default
-              `send_message`) as `AssistantMessage` objects. Still supported for legacy agent
-              types, but deprecated for letta_v1_agent onward.
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        return self._post(
-            path_template("/v1/agents/{agent_id}/messages/async", agent_id=agent_id),
-            body=maybe_transform(
-                {
-                    "assistant_message_tool_kwarg": assistant_message_tool_kwarg,
-                    "assistant_message_tool_name": assistant_message_tool_name,
-                    "callback_url": callback_url,
-                    "client_skills": client_skills,
-                    "client_tools": client_tools,
-                    "enable_thinking": enable_thinking,
-                    "include_compaction_messages": include_compaction_messages,
-                    "include_return_message_types": include_return_message_types,
-                    "input": input,
-                    "max_steps": max_steps,
-                    "messages": messages,
-                    "override_model": override_model,
-                    "override_system": override_system,
-                    "return_logprobs": return_logprobs,
-                    "return_token_ids": return_token_ids,
-                    "top_logprobs": top_logprobs,
-                    "use_assistant_message": use_assistant_message,
-                },
-                message_create_async_params.MessageCreateAsyncParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=Run,
-        )
-
     def reset(
         self,
         agent_id: str,
@@ -938,11 +788,8 @@ class MessagesResource(SyncAPIResource):
         Deprecated: Use the `POST /{agent_id}/messages` endpoint with `streaming=true`
         in the request body instead.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`.
 
         This endpoint accepts a message from a user and processes it through the agent.
         It will stream the steps of the response always, and stream the tokens if
@@ -1122,11 +969,9 @@ class AsyncMessagesResource(AsyncAPIResource):
         This endpoint accepts a
         message from a user and processes it through the agent.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`. Concurrent requests for the same
+        agent are rejected with HTTP 409 while the active run owns the lock.
 
         The response format is controlled by the `streaming` field in the request body:
 
@@ -1256,11 +1101,9 @@ class AsyncMessagesResource(AsyncAPIResource):
         This endpoint accepts a
         message from a user and processes it through the agent.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`. Concurrent requests for the same
+        agent are rejected with HTTP 409 while the active run owns the lock.
 
         The response format is controlled by the `streaming` field in the request body:
 
@@ -1390,11 +1233,9 @@ class AsyncMessagesResource(AsyncAPIResource):
         This endpoint accepts a
         message from a user and processes it through the agent.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`. Concurrent requests for the same
+        agent are rejected with HTTP 409 while the active run owns the lock.
 
         The response format is controlled by the `streaming` field in the request body:
 
@@ -1740,148 +1581,6 @@ class AsyncMessagesResource(AsyncAPIResource):
             cast_to=CompactionResponse,
         )
 
-    async def create_async(
-        self,
-        agent_id: str,
-        *,
-        assistant_message_tool_kwarg: str | Omit = omit,
-        assistant_message_tool_name: str | Omit = omit,
-        callback_url: Optional[str] | Omit = omit,
-        client_skills: Optional[Iterable[message_create_async_params.ClientSkill]] | Omit = omit,
-        client_tools: Optional[Iterable[message_create_async_params.ClientTool]] | Omit = omit,
-        enable_thinking: str | Omit = omit,
-        include_compaction_messages: bool | Omit = omit,
-        include_return_message_types: Optional[List[MessageType]] | Omit = omit,
-        input: Union[str, Iterable[message_create_async_params.InputUnionMember1], None] | Omit = omit,
-        max_steps: int | Omit = omit,
-        messages: Optional[Iterable[message_create_async_params.Message]] | Omit = omit,
-        override_model: Optional[str] | Omit = omit,
-        override_system: Optional[str] | Omit = omit,
-        return_logprobs: bool | Omit = omit,
-        return_token_ids: bool | Omit = omit,
-        top_logprobs: Optional[int] | Omit = omit,
-        use_assistant_message: bool | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> Run:
-        """Asynchronously process a user message and return a run object.
-
-        The actual
-        processing happens in the background, and the status can be checked using the
-        run ID.
-
-        This is "asynchronous" in the sense that it's a background run and explicitly
-        must be fetched by the run ID.
-
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
-
-        Args:
-          agent_id: The ID of the agent in the format 'agent-<uuid4>'
-
-          assistant_message_tool_kwarg: The name of the message argument in the designated message tool. Still supported
-              for legacy agent types, but deprecated for letta_v1_agent onward.
-
-          assistant_message_tool_name: The name of the designated message tool. Still supported for legacy agent types,
-              but deprecated for letta_v1_agent onward.
-
-          callback_url: Optional callback URL to POST to when the job completes
-
-          client_skills: Client-side skills available in the environment. These are rendered in the
-              system prompt's available skills section alongside agent-scoped skills from
-              MemFS.
-
-          client_tools: Client-side tools that the agent can call. When the agent calls a client-side
-              tool, execution pauses and returns control to the client to execute the tool and
-              provide the result via a ToolReturn.
-
-          enable_thinking: If set to True, enables reasoning before responses or tool calls from the agent.
-
-          include_compaction_messages: If True, compaction events emit structured `SummaryMessage` and `EventMessage`
-              types. If False (default), compaction messages are not included in the response.
-
-          include_return_message_types: Only return specified message types in the response. If `None` (default) returns
-              all messages.
-
-          input:
-              Syntactic sugar for a single user message. Equivalent to messages=[{'role':
-              'user', 'content': input}].
-
-          max_steps: Maximum number of steps the agent should take to process the request.
-
-          messages: The messages to be sent to the agent.
-
-          override_model: Model handle to use for this request instead of the agent's default model. This
-              allows sending a message to a different model without changing the agent's
-              configuration.
-
-          override_system: Optional per-request system prompt override. When set, this is passed directly
-              to the underlying LLM request and bypasses the persisted/compiled system message
-              for that request.
-
-          return_logprobs: If True, returns log probabilities of the output tokens in the response. Useful
-              for RL training. Only supported for OpenAI-compatible providers (including
-              SGLang).
-
-          return_token_ids: If True, returns token IDs and logprobs for ALL LLM generations in the agent
-              step, not just the last one. Uses SGLang native /generate endpoint. Returns
-              'turns' field with TurnTokenData for each assistant/tool turn. Required for
-              proper multi-turn RL training with loss masking.
-
-          top_logprobs: Number of most likely tokens to return at each position (0-20). Requires
-              return_logprobs=True.
-
-          use_assistant_message: Whether the server should parse specific tool call arguments (default
-              `send_message`) as `AssistantMessage` objects. Still supported for legacy agent
-              types, but deprecated for letta_v1_agent onward.
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        return await self._post(
-            path_template("/v1/agents/{agent_id}/messages/async", agent_id=agent_id),
-            body=await async_maybe_transform(
-                {
-                    "assistant_message_tool_kwarg": assistant_message_tool_kwarg,
-                    "assistant_message_tool_name": assistant_message_tool_name,
-                    "callback_url": callback_url,
-                    "client_skills": client_skills,
-                    "client_tools": client_tools,
-                    "enable_thinking": enable_thinking,
-                    "include_compaction_messages": include_compaction_messages,
-                    "include_return_message_types": include_return_message_types,
-                    "input": input,
-                    "max_steps": max_steps,
-                    "messages": messages,
-                    "override_model": override_model,
-                    "override_system": override_system,
-                    "return_logprobs": return_logprobs,
-                    "return_token_ids": return_token_ids,
-                    "top_logprobs": top_logprobs,
-                    "use_assistant_message": use_assistant_message,
-                },
-                message_create_async_params.MessageCreateAsyncParams,
-            ),
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=Run,
-        )
-
     async def reset(
         self,
         agent_id: str,
@@ -1961,11 +1660,8 @@ class AsyncMessagesResource(AsyncAPIResource):
         Deprecated: Use the `POST /{agent_id}/messages` endpoint with `streaming=true`
         in the request body instead.
 
-        **Note:** Sending multiple concurrent requests to the same agent can lead to
-        undefined behavior. Each agent processes messages sequentially, and concurrent
-        requests may interleave in unexpected ways. Wait for each request to complete
-        before sending the next one. Use separate agents or conversations for parallel
-        processing.
+        Requests execute under the same agent-scoped lock as
+        `POST /v1/conversations/default/messages`.
 
         This endpoint accepts a message from a user and processes it through the agent.
         It will stream the steps of the response always, and stream the tokens if
@@ -2104,9 +1800,6 @@ class MessagesResourceWithRawResponse:
         self.compact = to_raw_response_wrapper(
             messages.compact,
         )
-        self.create_async = to_raw_response_wrapper(
-            messages.create_async,
-        )
         self.reset = to_raw_response_wrapper(
             messages.reset,
         )
@@ -2132,9 +1825,6 @@ class AsyncMessagesResourceWithRawResponse:
         )
         self.compact = async_to_raw_response_wrapper(
             messages.compact,
-        )
-        self.create_async = async_to_raw_response_wrapper(
-            messages.create_async,
         )
         self.reset = async_to_raw_response_wrapper(
             messages.reset,
@@ -2162,9 +1852,6 @@ class MessagesResourceWithStreamingResponse:
         self.compact = to_streamed_response_wrapper(
             messages.compact,
         )
-        self.create_async = to_streamed_response_wrapper(
-            messages.create_async,
-        )
         self.reset = to_streamed_response_wrapper(
             messages.reset,
         )
@@ -2190,9 +1877,6 @@ class AsyncMessagesResourceWithStreamingResponse:
         )
         self.compact = async_to_streamed_response_wrapper(
             messages.compact,
-        )
-        self.create_async = async_to_streamed_response_wrapper(
-            messages.create_async,
         )
         self.reset = async_to_streamed_response_wrapper(
             messages.reset,

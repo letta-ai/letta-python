@@ -68,6 +68,7 @@ class TestMessages:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -78,6 +79,10 @@ class TestMessages:
             ],
             override_model="override_model",
             override_system="override_system",
+            response_format={
+                "json_schema": {"foo": "bar"},
+                "type": "json_schema",
+            },
             return_logprobs=True,
             return_token_ids=True,
             stream_tokens=True,
@@ -140,6 +145,7 @@ class TestMessages:
             include_err=True,
             include_return_message_types=["system_message", "user_message"],
             limit=200,
+            message_type="user_message",
             order="asc",
             order_by="created_at",
         )
@@ -195,6 +201,7 @@ class TestMessages:
             agent_id="agent_id",
             compaction_settings={
                 "clip_chars": 0,
+                "keep_recent_tokens": 1,
                 "mode": "all",
                 "model": "model",
                 "model_settings": {
@@ -356,6 +363,7 @@ class TestAsyncMessages:
                         }
                     ],
                     "role": "user",
+                    "attribution": {"acting_user_id": "x"},
                     "batch_item_id": "batch_item_id",
                     "group_id": "group_id",
                     "name": "name",
@@ -366,6 +374,10 @@ class TestAsyncMessages:
             ],
             override_model="override_model",
             override_system="override_system",
+            response_format={
+                "json_schema": {"foo": "bar"},
+                "type": "json_schema",
+            },
             return_logprobs=True,
             return_token_ids=True,
             stream_tokens=True,
@@ -428,6 +440,7 @@ class TestAsyncMessages:
             include_err=True,
             include_return_message_types=["system_message", "user_message"],
             limit=200,
+            message_type="user_message",
             order="asc",
             order_by="created_at",
         )
@@ -483,6 +496,7 @@ class TestAsyncMessages:
             agent_id="agent_id",
             compaction_settings={
                 "clip_chars": 0,
+                "keep_recent_tokens": 1,
                 "mode": "all",
                 "model": "model",
                 "model_settings": {

@@ -15,14 +15,6 @@ from .steps import (
     StepsResourceWithStreamingResponse,
     AsyncStepsResourceWithStreamingResponse,
 )
-from .trace import (
-    TraceResource,
-    AsyncTraceResource,
-    TraceResourceWithRawResponse,
-    AsyncTraceResourceWithRawResponse,
-    TraceResourceWithStreamingResponse,
-    AsyncTraceResourceWithStreamingResponse,
-)
 from .usage import (
     UsageResource,
     AsyncUsageResource,
@@ -70,10 +62,6 @@ class RunsResource(SyncAPIResource):
     @cached_property
     def steps(self) -> StepsResource:
         return StepsResource(self._client)
-
-    @cached_property
-    def trace(self) -> TraceResource:
-        return TraceResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> RunsResourceWithRawResponse:
@@ -138,6 +126,7 @@ class RunsResource(SyncAPIResource):
         background: Optional[bool] | Omit = omit,
         before: Optional[str] | Omit = omit,
         conversation_id: Optional[str] | Omit = omit,
+        include_request_config: bool | Omit = omit,
         limit: Optional[int] | Omit = omit,
         order: Literal["asc", "desc"] | Omit = omit,
         order_by: Literal["created_at"] | Omit = omit,
@@ -173,6 +162,9 @@ class RunsResource(SyncAPIResource):
               specified sort order. Expected format: 'run-<uuid4>'
 
           conversation_id: Filter runs by conversation ID.
+
+          include_request_config: Include request_config in each run. Defaults to true; set false for a slim
+              response.
 
           limit: Maximum number of runs to return
 
@@ -211,6 +203,7 @@ class RunsResource(SyncAPIResource):
                         "background": background,
                         "before": before,
                         "conversation_id": conversation_id,
+                        "include_request_config": include_request_config,
                         "limit": limit,
                         "order": order,
                         "order_by": order_by,
@@ -236,10 +229,6 @@ class AsyncRunsResource(AsyncAPIResource):
     @cached_property
     def steps(self) -> AsyncStepsResource:
         return AsyncStepsResource(self._client)
-
-    @cached_property
-    def trace(self) -> AsyncTraceResource:
-        return AsyncTraceResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> AsyncRunsResourceWithRawResponse:
@@ -304,6 +293,7 @@ class AsyncRunsResource(AsyncAPIResource):
         background: Optional[bool] | Omit = omit,
         before: Optional[str] | Omit = omit,
         conversation_id: Optional[str] | Omit = omit,
+        include_request_config: bool | Omit = omit,
         limit: Optional[int] | Omit = omit,
         order: Literal["asc", "desc"] | Omit = omit,
         order_by: Literal["created_at"] | Omit = omit,
@@ -339,6 +329,9 @@ class AsyncRunsResource(AsyncAPIResource):
               specified sort order. Expected format: 'run-<uuid4>'
 
           conversation_id: Filter runs by conversation ID.
+
+          include_request_config: Include request_config in each run. Defaults to true; set false for a slim
+              response.
 
           limit: Maximum number of runs to return
 
@@ -377,6 +370,7 @@ class AsyncRunsResource(AsyncAPIResource):
                         "background": background,
                         "before": before,
                         "conversation_id": conversation_id,
+                        "include_request_config": include_request_config,
                         "limit": limit,
                         "order": order,
                         "order_by": order_by,
@@ -413,10 +407,6 @@ class RunsResourceWithRawResponse:
     def steps(self) -> StepsResourceWithRawResponse:
         return StepsResourceWithRawResponse(self._runs.steps)
 
-    @cached_property
-    def trace(self) -> TraceResourceWithRawResponse:
-        return TraceResourceWithRawResponse(self._runs.trace)
-
 
 class AsyncRunsResourceWithRawResponse:
     def __init__(self, runs: AsyncRunsResource) -> None:
@@ -440,10 +430,6 @@ class AsyncRunsResourceWithRawResponse:
     @cached_property
     def steps(self) -> AsyncStepsResourceWithRawResponse:
         return AsyncStepsResourceWithRawResponse(self._runs.steps)
-
-    @cached_property
-    def trace(self) -> AsyncTraceResourceWithRawResponse:
-        return AsyncTraceResourceWithRawResponse(self._runs.trace)
 
 
 class RunsResourceWithStreamingResponse:
@@ -469,10 +455,6 @@ class RunsResourceWithStreamingResponse:
     def steps(self) -> StepsResourceWithStreamingResponse:
         return StepsResourceWithStreamingResponse(self._runs.steps)
 
-    @cached_property
-    def trace(self) -> TraceResourceWithStreamingResponse:
-        return TraceResourceWithStreamingResponse(self._runs.trace)
-
 
 class AsyncRunsResourceWithStreamingResponse:
     def __init__(self, runs: AsyncRunsResource) -> None:
@@ -496,7 +478,3 @@ class AsyncRunsResourceWithStreamingResponse:
     @cached_property
     def steps(self) -> AsyncStepsResourceWithStreamingResponse:
         return AsyncStepsResourceWithStreamingResponse(self._runs.steps)
-
-    @cached_property
-    def trace(self) -> AsyncTraceResourceWithStreamingResponse:
-        return AsyncTraceResourceWithStreamingResponse(self._runs.trace)

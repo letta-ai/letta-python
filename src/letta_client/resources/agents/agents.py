@@ -2,20 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Union, Mapping, Iterable, Optional, cast
+from typing import Dict, List, Union, Iterable, Optional
 from datetime import datetime
 from typing_extensions import Literal
 
 import httpx
 
-from .files import (
-    FilesResource,
-    AsyncFilesResource,
-    FilesResourceWithRawResponse,
-    AsyncFilesResourceWithRawResponse,
-    FilesResourceWithStreamingResponse,
-    AsyncFilesResourceWithStreamingResponse,
-)
 from .tools import (
     ToolsResource,
     AsyncToolsResource,
@@ -40,38 +32,9 @@ from ...types import (
     agent_update_params,
     agent_retrieve_params,
     agent_recompile_params,
-    agent_export_file_params,
-    agent_import_file_params,
 )
-from .folders import (
-    FoldersResource,
-    AsyncFoldersResource,
-    FoldersResourceWithRawResponse,
-    AsyncFoldersResourceWithRawResponse,
-    FoldersResourceWithStreamingResponse,
-    AsyncFoldersResourceWithStreamingResponse,
-)
-from ..._files import deepcopy_with_paths
-from ..._types import (
-    Body,
-    Omit,
-    Query,
-    Headers,
-    NotGiven,
-    FileTypes,
-    SequenceNotStr,
-    omit,
-    not_given,
-)
-from ..._utils import extract_files, path_template, maybe_transform, strip_not_given, async_maybe_transform
-from .archives import (
-    ArchivesResource,
-    AsyncArchivesResource,
-    ArchivesResourceWithRawResponse,
-    AsyncArchivesResourceWithRawResponse,
-    ArchivesResourceWithStreamingResponse,
-    AsyncArchivesResourceWithStreamingResponse,
-)
+from ..._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
+from ..._utils import path_template, maybe_transform, strip_not_given, async_maybe_transform
 from .messages import (
     MessagesResource,
     AsyncMessagesResource,
@@ -97,14 +60,6 @@ from .schedule import (
     AsyncScheduleResourceWithStreamingResponse,
 )
 from ..._compat import cached_property
-from .identities import (
-    IdentitiesResource,
-    AsyncIdentitiesResource,
-    IdentitiesResourceWithRawResponse,
-    AsyncIdentitiesResourceWithRawResponse,
-    IdentitiesResourceWithStreamingResponse,
-    AsyncIdentitiesResourceWithStreamingResponse,
-)
 from ..._resource import SyncAPIResource, AsyncAPIResource
 from ..._response import (
     to_raw_response_wrapper,
@@ -121,7 +76,7 @@ from ...types.stop_reason_type import StopReasonType
 from ...types.create_block_param import CreateBlockParam
 from ...types.message_create_param import MessageCreateParam
 from ...types.embedding_config_param import EmbeddingConfigParam
-from ...types.agent_import_file_response import AgentImportFileResponse
+from ...types.agent_retrieve_response import AgentRetrieveResponse
 
 __all__ = ["AgentsResource", "AsyncAgentsResource"]
 
@@ -144,24 +99,8 @@ class AgentsResource(SyncAPIResource):
         return ToolsResource(self._client)
 
     @cached_property
-    def folders(self) -> FoldersResource:
-        return FoldersResource(self._client)
-
-    @cached_property
-    def files(self) -> FilesResource:
-        return FilesResource(self._client)
-
-    @cached_property
-    def archives(self) -> ArchivesResource:
-        return ArchivesResource(self._client)
-
-    @cached_property
     def passages(self) -> PassagesResource:
         return PassagesResource(self._client)
-
-    @cached_property
-    def identities(self) -> IdentitiesResource:
-        return IdentitiesResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> AgentsResourceWithRawResponse:
@@ -343,7 +282,8 @@ class AgentsResource(SyncAPIResource):
           source_ids: Deprecated: Use `folder_ids` field instead. The ids of the sources used by the
               agent.
 
-          system: The system prompt used by the agent.
+          system: Base system prompt. Omit or set null to use the code-owned default. An explicit
+              string, including an empty string, overrides the default.
 
           tags: The tags associated with the agent.
 
@@ -445,20 +385,26 @@ class AgentsResource(SyncAPIResource):
                     "agent.sources",
                     "agent.tags",
                     "agent.tools",
+                    "agent.variables",
                 ]
             ]
         ]
         | Omit = omit,
         include_relationships: Optional[SequenceNotStr[str]] | Omit = omit,
+        if_none_match: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AgentState:
-        """
-        Get the state of the agent.
+    ) -> AgentRetrieveResponse:
+        """Get an agent by its ID.
+
+        Pass include=agent.variables to include visible
+        non-secret variables. Secret fields are never included, including when requested
+        via include or include_relationships. Use the agent vault to manage keys or the
+        dedicated secrets endpoint to retrieve values.
 
         Args:
           agent_id: The ID of the agent in the format 'agent-<uuid4>'
@@ -481,6 +427,7 @@ class AgentsResource(SyncAPIResource):
         """
         if not agent_id:
             raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        extra_headers = {**strip_not_given({"if-none-match": if_none_match}), **(extra_headers or {})}
         return self._get(
             path_template("/v1/agents/{agent_id}", agent_id=agent_id),
             options=make_request_options(
@@ -496,7 +443,7 @@ class AgentsResource(SyncAPIResource):
                     agent_retrieve_params.AgentRetrieveParams,
                 ),
             ),
-            cast_to=AgentState,
+            cast_to=AgentRetrieveResponse,
         )
 
     def update(
@@ -630,7 +577,9 @@ class AgentsResource(SyncAPIResource):
           source_ids: Deprecated: Use `folder_ids` field instead. The ids of the sources used by the
               agent.
 
-          system: The system prompt used by the agent.
+          system: Base system prompt. Set null to restore the code-owned default. An explicit
+              string, including an empty string, overrides the default. Omit to leave
+              unchanged.
 
           tags: The tags associated with the agent.
 
@@ -735,7 +684,7 @@ class AgentsResource(SyncAPIResource):
         match_all_tags: bool | Omit = omit,
         name: Optional[str] | Omit = omit,
         order: Literal["asc", "desc"] | Omit = omit,
-        order_by: Literal["created_at", "updated_at", "last_run_completion"] | Omit = omit,
+        order_by: Literal["created_at", "updated_at", "last_run_completion", "last_run_or_creation"] | Omit = omit,
         project_id: Optional[str] | Omit = omit,
         query_text: Optional[str] | Omit = omit,
         sort_by: Optional[str] | Omit = omit,
@@ -761,7 +710,8 @@ class AgentsResource(SyncAPIResource):
 
           before: Cursor for pagination
 
-          created_by_id: Filter agents by the user who created them.
+          created_by_id: Filter agents by the user who created them. Use "@me" to filter to agents
+              created by the requesting user.
 
           identifier_keys: Search agents by identifier keys
 
@@ -879,171 +829,6 @@ class AgentsResource(SyncAPIResource):
             cast_to=object,
         )
 
-    def export_file(
-        self,
-        agent_id: str,
-        *,
-        conversation_id: Optional[str] | Omit = omit,
-        max_steps: int | Omit = omit,
-        scrub_messages: bool | Omit = omit,
-        use_legacy_format: bool | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> str:
-        """
-        Export the serialized JSON representation of an agent, formatted with
-        indentation.
-
-        Args:
-          conversation_id: Conversation ID to export. If provided, uses messages from this conversation
-              instead of the agent's global message history.
-
-          scrub_messages: If True, excludes all messages from the export. Useful for sharing agent configs
-              without conversation history.
-
-          use_legacy_format: If True, exports using the legacy single-agent 'v1' format with inline
-              tools/blocks. If False, exports using the new multi-entity 'v2' format, with
-              separate agents, tools, blocks, files, etc.
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        return self._get(
-            path_template("/v1/agents/{agent_id}/export", agent_id=agent_id),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=maybe_transform(
-                    {
-                        "conversation_id": conversation_id,
-                        "max_steps": max_steps,
-                        "scrub_messages": scrub_messages,
-                        "use_legacy_format": use_legacy_format,
-                    },
-                    agent_export_file_params.AgentExportFileParams,
-                ),
-            ),
-            cast_to=str,
-        )
-
-    def import_file(
-        self,
-        *,
-        file: FileTypes,
-        append_copy_suffix: bool | Omit = omit,
-        embedding: Optional[str] | Omit = omit,
-        env_vars_json: Optional[str] | Omit = omit,
-        model: Optional[str] | Omit = omit,
-        name: Optional[str] | Omit = omit,
-        override_embedding_handle: Optional[str] | Omit = omit,
-        override_existing_tools: bool | Omit = omit,
-        override_model_handle: Optional[str] | Omit = omit,
-        override_name: Optional[str] | Omit = omit,
-        project_id: Optional[str] | Omit = omit,
-        secrets: Optional[str] | Omit = omit,
-        strip_messages: bool | Omit = omit,
-        x_override_embedding_model: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AgentImportFileResponse:
-        """Import a serialized agent file and recreate the agent(s) in the system.
-
-        Returns
-        the IDs of all imported agents.
-
-        Args:
-          append_copy_suffix: If set to True, appends "\\__copy" to the end of the agent name.
-
-          embedding: Embedding handle to override with.
-
-          env_vars_json: Environment variables as a JSON string to pass to the agent for tool execution.
-              Use 'secrets' instead.
-
-          model: Model handle to override the agent's default model. This allows the imported
-              agent to use a different model while keeping other defaults (e.g., context size)
-              from the original configuration.
-
-          name: If provided, overrides the agent name with this value.
-
-          override_embedding_handle: Override import with specific embedding handle. Use 'embedding' instead.
-
-          override_existing_tools: If set to True, existing tools can get their source code overwritten by the
-              uploaded tool definitions. Note that Letta core tools can never be updated
-              externally.
-
-          override_model_handle: Model handle to override the agent's default model. Use 'model' instead.
-
-          override_name: If provided, overrides the agent name with this value. Use 'name' instead.
-
-          project_id: The project ID to associate the uploaded agent with. This is now passed via
-              headers.
-
-          secrets: Secrets as a JSON string to pass to the agent for tool execution.
-
-          strip_messages: If set to True, strips all messages from the agent before importing.
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        extra_headers = {
-            **strip_not_given({"x-override-embedding-model": x_override_embedding_model}),
-            **(extra_headers or {}),
-        }
-        body = deepcopy_with_paths(
-            {
-                "file": file,
-                "append_copy_suffix": append_copy_suffix,
-                "embedding": embedding,
-                "env_vars_json": env_vars_json,
-                "model": model,
-                "name": name,
-                "override_embedding_handle": override_embedding_handle,
-                "override_existing_tools": override_existing_tools,
-                "override_model_handle": override_model_handle,
-                "override_name": override_name,
-                "project_id": project_id,
-                "secrets": secrets,
-                "strip_messages": strip_messages,
-            },
-            [["file"]],
-        )
-        files = extract_files(cast(Mapping[str, object], body), paths=[["file"]])
-        # It should be noted that the actual Content-Type header that will be
-        # sent to the server will contain a `boundary` parameter, e.g.
-        # multipart/form-data; boundary=---abc--
-        extra_headers = {"Content-Type": "multipart/form-data", **(extra_headers or {})}
-        return self._post(
-            "/v1/agents/import",
-            body=maybe_transform(body, agent_import_file_params.AgentImportFileParams),
-            files=files,
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=AgentImportFileResponse,
-        )
-
     def recompile(
         self,
         agent_id: str,
@@ -1115,24 +900,8 @@ class AsyncAgentsResource(AsyncAPIResource):
         return AsyncToolsResource(self._client)
 
     @cached_property
-    def folders(self) -> AsyncFoldersResource:
-        return AsyncFoldersResource(self._client)
-
-    @cached_property
-    def files(self) -> AsyncFilesResource:
-        return AsyncFilesResource(self._client)
-
-    @cached_property
-    def archives(self) -> AsyncArchivesResource:
-        return AsyncArchivesResource(self._client)
-
-    @cached_property
     def passages(self) -> AsyncPassagesResource:
         return AsyncPassagesResource(self._client)
-
-    @cached_property
-    def identities(self) -> AsyncIdentitiesResource:
-        return AsyncIdentitiesResource(self._client)
 
     @cached_property
     def with_raw_response(self) -> AsyncAgentsResourceWithRawResponse:
@@ -1314,7 +1083,8 @@ class AsyncAgentsResource(AsyncAPIResource):
           source_ids: Deprecated: Use `folder_ids` field instead. The ids of the sources used by the
               agent.
 
-          system: The system prompt used by the agent.
+          system: Base system prompt. Omit or set null to use the code-owned default. An explicit
+              string, including an empty string, overrides the default.
 
           tags: The tags associated with the agent.
 
@@ -1416,20 +1186,26 @@ class AsyncAgentsResource(AsyncAPIResource):
                     "agent.sources",
                     "agent.tags",
                     "agent.tools",
+                    "agent.variables",
                 ]
             ]
         ]
         | Omit = omit,
         include_relationships: Optional[SequenceNotStr[str]] | Omit = omit,
+        if_none_match: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AgentState:
-        """
-        Get the state of the agent.
+    ) -> AgentRetrieveResponse:
+        """Get an agent by its ID.
+
+        Pass include=agent.variables to include visible
+        non-secret variables. Secret fields are never included, including when requested
+        via include or include_relationships. Use the agent vault to manage keys or the
+        dedicated secrets endpoint to retrieve values.
 
         Args:
           agent_id: The ID of the agent in the format 'agent-<uuid4>'
@@ -1452,6 +1228,7 @@ class AsyncAgentsResource(AsyncAPIResource):
         """
         if not agent_id:
             raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        extra_headers = {**strip_not_given({"if-none-match": if_none_match}), **(extra_headers or {})}
         return await self._get(
             path_template("/v1/agents/{agent_id}", agent_id=agent_id),
             options=make_request_options(
@@ -1467,7 +1244,7 @@ class AsyncAgentsResource(AsyncAPIResource):
                     agent_retrieve_params.AgentRetrieveParams,
                 ),
             ),
-            cast_to=AgentState,
+            cast_to=AgentRetrieveResponse,
         )
 
     async def update(
@@ -1601,7 +1378,9 @@ class AsyncAgentsResource(AsyncAPIResource):
           source_ids: Deprecated: Use `folder_ids` field instead. The ids of the sources used by the
               agent.
 
-          system: The system prompt used by the agent.
+          system: Base system prompt. Set null to restore the code-owned default. An explicit
+              string, including an empty string, overrides the default. Omit to leave
+              unchanged.
 
           tags: The tags associated with the agent.
 
@@ -1706,7 +1485,7 @@ class AsyncAgentsResource(AsyncAPIResource):
         match_all_tags: bool | Omit = omit,
         name: Optional[str] | Omit = omit,
         order: Literal["asc", "desc"] | Omit = omit,
-        order_by: Literal["created_at", "updated_at", "last_run_completion"] | Omit = omit,
+        order_by: Literal["created_at", "updated_at", "last_run_completion", "last_run_or_creation"] | Omit = omit,
         project_id: Optional[str] | Omit = omit,
         query_text: Optional[str] | Omit = omit,
         sort_by: Optional[str] | Omit = omit,
@@ -1732,7 +1511,8 @@ class AsyncAgentsResource(AsyncAPIResource):
 
           before: Cursor for pagination
 
-          created_by_id: Filter agents by the user who created them.
+          created_by_id: Filter agents by the user who created them. Use "@me" to filter to agents
+              created by the requesting user.
 
           identifier_keys: Search agents by identifier keys
 
@@ -1850,171 +1630,6 @@ class AsyncAgentsResource(AsyncAPIResource):
             cast_to=object,
         )
 
-    async def export_file(
-        self,
-        agent_id: str,
-        *,
-        conversation_id: Optional[str] | Omit = omit,
-        max_steps: int | Omit = omit,
-        scrub_messages: bool | Omit = omit,
-        use_legacy_format: bool | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> str:
-        """
-        Export the serialized JSON representation of an agent, formatted with
-        indentation.
-
-        Args:
-          conversation_id: Conversation ID to export. If provided, uses messages from this conversation
-              instead of the agent's global message history.
-
-          scrub_messages: If True, excludes all messages from the export. Useful for sharing agent configs
-              without conversation history.
-
-          use_legacy_format: If True, exports using the legacy single-agent 'v1' format with inline
-              tools/blocks. If False, exports using the new multi-entity 'v2' format, with
-              separate agents, tools, blocks, files, etc.
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        if not agent_id:
-            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
-        return await self._get(
-            path_template("/v1/agents/{agent_id}/export", agent_id=agent_id),
-            options=make_request_options(
-                extra_headers=extra_headers,
-                extra_query=extra_query,
-                extra_body=extra_body,
-                timeout=timeout,
-                query=await async_maybe_transform(
-                    {
-                        "conversation_id": conversation_id,
-                        "max_steps": max_steps,
-                        "scrub_messages": scrub_messages,
-                        "use_legacy_format": use_legacy_format,
-                    },
-                    agent_export_file_params.AgentExportFileParams,
-                ),
-            ),
-            cast_to=str,
-        )
-
-    async def import_file(
-        self,
-        *,
-        file: FileTypes,
-        append_copy_suffix: bool | Omit = omit,
-        embedding: Optional[str] | Omit = omit,
-        env_vars_json: Optional[str] | Omit = omit,
-        model: Optional[str] | Omit = omit,
-        name: Optional[str] | Omit = omit,
-        override_embedding_handle: Optional[str] | Omit = omit,
-        override_existing_tools: bool | Omit = omit,
-        override_model_handle: Optional[str] | Omit = omit,
-        override_name: Optional[str] | Omit = omit,
-        project_id: Optional[str] | Omit = omit,
-        secrets: Optional[str] | Omit = omit,
-        strip_messages: bool | Omit = omit,
-        x_override_embedding_model: str | Omit = omit,
-        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
-        # The extra values given here take precedence over values defined on the client or passed to this method.
-        extra_headers: Headers | None = None,
-        extra_query: Query | None = None,
-        extra_body: Body | None = None,
-        timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AgentImportFileResponse:
-        """Import a serialized agent file and recreate the agent(s) in the system.
-
-        Returns
-        the IDs of all imported agents.
-
-        Args:
-          append_copy_suffix: If set to True, appends "\\__copy" to the end of the agent name.
-
-          embedding: Embedding handle to override with.
-
-          env_vars_json: Environment variables as a JSON string to pass to the agent for tool execution.
-              Use 'secrets' instead.
-
-          model: Model handle to override the agent's default model. This allows the imported
-              agent to use a different model while keeping other defaults (e.g., context size)
-              from the original configuration.
-
-          name: If provided, overrides the agent name with this value.
-
-          override_embedding_handle: Override import with specific embedding handle. Use 'embedding' instead.
-
-          override_existing_tools: If set to True, existing tools can get their source code overwritten by the
-              uploaded tool definitions. Note that Letta core tools can never be updated
-              externally.
-
-          override_model_handle: Model handle to override the agent's default model. Use 'model' instead.
-
-          override_name: If provided, overrides the agent name with this value. Use 'name' instead.
-
-          project_id: The project ID to associate the uploaded agent with. This is now passed via
-              headers.
-
-          secrets: Secrets as a JSON string to pass to the agent for tool execution.
-
-          strip_messages: If set to True, strips all messages from the agent before importing.
-
-          extra_headers: Send extra headers
-
-          extra_query: Add additional query parameters to the request
-
-          extra_body: Add additional JSON properties to the request
-
-          timeout: Override the client-level default timeout for this request, in seconds
-        """
-        extra_headers = {
-            **strip_not_given({"x-override-embedding-model": x_override_embedding_model}),
-            **(extra_headers or {}),
-        }
-        body = deepcopy_with_paths(
-            {
-                "file": file,
-                "append_copy_suffix": append_copy_suffix,
-                "embedding": embedding,
-                "env_vars_json": env_vars_json,
-                "model": model,
-                "name": name,
-                "override_embedding_handle": override_embedding_handle,
-                "override_existing_tools": override_existing_tools,
-                "override_model_handle": override_model_handle,
-                "override_name": override_name,
-                "project_id": project_id,
-                "secrets": secrets,
-                "strip_messages": strip_messages,
-            },
-            [["file"]],
-        )
-        files = extract_files(cast(Mapping[str, object], body), paths=[["file"]])
-        # It should be noted that the actual Content-Type header that will be
-        # sent to the server will contain a `boundary` parameter, e.g.
-        # multipart/form-data; boundary=---abc--
-        extra_headers = {"Content-Type": "multipart/form-data", **(extra_headers or {})}
-        return await self._post(
-            "/v1/agents/import",
-            body=await async_maybe_transform(body, agent_import_file_params.AgentImportFileParams),
-            files=files,
-            options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
-            ),
-            cast_to=AgentImportFileResponse,
-        )
-
     async def recompile(
         self,
         agent_id: str,
@@ -2087,12 +1702,6 @@ class AgentsResourceWithRawResponse:
         self.delete = to_raw_response_wrapper(
             agents.delete,
         )
-        self.export_file = to_raw_response_wrapper(
-            agents.export_file,
-        )
-        self.import_file = to_raw_response_wrapper(
-            agents.import_file,
-        )
         self.recompile = to_raw_response_wrapper(
             agents.recompile,
         )
@@ -2114,24 +1723,8 @@ class AgentsResourceWithRawResponse:
         return ToolsResourceWithRawResponse(self._agents.tools)
 
     @cached_property
-    def folders(self) -> FoldersResourceWithRawResponse:
-        return FoldersResourceWithRawResponse(self._agents.folders)
-
-    @cached_property
-    def files(self) -> FilesResourceWithRawResponse:
-        return FilesResourceWithRawResponse(self._agents.files)
-
-    @cached_property
-    def archives(self) -> ArchivesResourceWithRawResponse:
-        return ArchivesResourceWithRawResponse(self._agents.archives)
-
-    @cached_property
     def passages(self) -> PassagesResourceWithRawResponse:
         return PassagesResourceWithRawResponse(self._agents.passages)
-
-    @cached_property
-    def identities(self) -> IdentitiesResourceWithRawResponse:
-        return IdentitiesResourceWithRawResponse(self._agents.identities)
 
 
 class AsyncAgentsResourceWithRawResponse:
@@ -2152,12 +1745,6 @@ class AsyncAgentsResourceWithRawResponse:
         )
         self.delete = async_to_raw_response_wrapper(
             agents.delete,
-        )
-        self.export_file = async_to_raw_response_wrapper(
-            agents.export_file,
-        )
-        self.import_file = async_to_raw_response_wrapper(
-            agents.import_file,
         )
         self.recompile = async_to_raw_response_wrapper(
             agents.recompile,
@@ -2180,24 +1767,8 @@ class AsyncAgentsResourceWithRawResponse:
         return AsyncToolsResourceWithRawResponse(self._agents.tools)
 
     @cached_property
-    def folders(self) -> AsyncFoldersResourceWithRawResponse:
-        return AsyncFoldersResourceWithRawResponse(self._agents.folders)
-
-    @cached_property
-    def files(self) -> AsyncFilesResourceWithRawResponse:
-        return AsyncFilesResourceWithRawResponse(self._agents.files)
-
-    @cached_property
-    def archives(self) -> AsyncArchivesResourceWithRawResponse:
-        return AsyncArchivesResourceWithRawResponse(self._agents.archives)
-
-    @cached_property
     def passages(self) -> AsyncPassagesResourceWithRawResponse:
         return AsyncPassagesResourceWithRawResponse(self._agents.passages)
-
-    @cached_property
-    def identities(self) -> AsyncIdentitiesResourceWithRawResponse:
-        return AsyncIdentitiesResourceWithRawResponse(self._agents.identities)
 
 
 class AgentsResourceWithStreamingResponse:
@@ -2218,12 +1789,6 @@ class AgentsResourceWithStreamingResponse:
         )
         self.delete = to_streamed_response_wrapper(
             agents.delete,
-        )
-        self.export_file = to_streamed_response_wrapper(
-            agents.export_file,
-        )
-        self.import_file = to_streamed_response_wrapper(
-            agents.import_file,
         )
         self.recompile = to_streamed_response_wrapper(
             agents.recompile,
@@ -2246,24 +1811,8 @@ class AgentsResourceWithStreamingResponse:
         return ToolsResourceWithStreamingResponse(self._agents.tools)
 
     @cached_property
-    def folders(self) -> FoldersResourceWithStreamingResponse:
-        return FoldersResourceWithStreamingResponse(self._agents.folders)
-
-    @cached_property
-    def files(self) -> FilesResourceWithStreamingResponse:
-        return FilesResourceWithStreamingResponse(self._agents.files)
-
-    @cached_property
-    def archives(self) -> ArchivesResourceWithStreamingResponse:
-        return ArchivesResourceWithStreamingResponse(self._agents.archives)
-
-    @cached_property
     def passages(self) -> PassagesResourceWithStreamingResponse:
         return PassagesResourceWithStreamingResponse(self._agents.passages)
-
-    @cached_property
-    def identities(self) -> IdentitiesResourceWithStreamingResponse:
-        return IdentitiesResourceWithStreamingResponse(self._agents.identities)
 
 
 class AsyncAgentsResourceWithStreamingResponse:
@@ -2284,12 +1833,6 @@ class AsyncAgentsResourceWithStreamingResponse:
         )
         self.delete = async_to_streamed_response_wrapper(
             agents.delete,
-        )
-        self.export_file = async_to_streamed_response_wrapper(
-            agents.export_file,
-        )
-        self.import_file = async_to_streamed_response_wrapper(
-            agents.import_file,
         )
         self.recompile = async_to_streamed_response_wrapper(
             agents.recompile,
@@ -2312,21 +1855,5 @@ class AsyncAgentsResourceWithStreamingResponse:
         return AsyncToolsResourceWithStreamingResponse(self._agents.tools)
 
     @cached_property
-    def folders(self) -> AsyncFoldersResourceWithStreamingResponse:
-        return AsyncFoldersResourceWithStreamingResponse(self._agents.folders)
-
-    @cached_property
-    def files(self) -> AsyncFilesResourceWithStreamingResponse:
-        return AsyncFilesResourceWithStreamingResponse(self._agents.files)
-
-    @cached_property
-    def archives(self) -> AsyncArchivesResourceWithStreamingResponse:
-        return AsyncArchivesResourceWithStreamingResponse(self._agents.archives)
-
-    @cached_property
     def passages(self) -> AsyncPassagesResourceWithStreamingResponse:
         return AsyncPassagesResourceWithStreamingResponse(self._agents.passages)
-
-    @cached_property
-    def identities(self) -> AsyncIdentitiesResourceWithStreamingResponse:
-        return AsyncIdentitiesResourceWithStreamingResponse(self._agents.identities)

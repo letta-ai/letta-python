@@ -11,9 +11,7 @@ from tests.utils import assert_matches_type
 from letta_client import Letta, AsyncLetta
 from letta_client.types import Tool, AgentState
 from letta_client.pagination import SyncArrayPage, AsyncArrayPage
-from letta_client.types.agents import (
-    ToolExecutionResult,
-)
+from letta_client.types.agents import ToolExecutionResult
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
 
@@ -242,74 +240,6 @@ class TestTools:
                 agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
             )
 
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_update_approval(self, client: Letta) -> None:
-        tool = client.agents.tools.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-        )
-        assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_method_update_approval_with_all_params(self, client: Letta) -> None:
-        tool = client.agents.tools.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-            query_requires_approval=True,
-        )
-        assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_raw_response_update_approval(self, client: Letta) -> None:
-        response = client.agents.tools.with_raw_response.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        tool = response.parse()
-        assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_streaming_response_update_approval(self, client: Letta) -> None:
-        with client.agents.tools.with_streaming_response.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            tool = response.parse()
-            assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    def test_path_params_update_approval(self, client: Letta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            client.agents.tools.with_raw_response.update_approval(
-                tool_name="tool_name",
-                agent_id="",
-                body_requires_approval=True,
-            )
-
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `tool_name` but received ''"):
-            client.agents.tools.with_raw_response.update_approval(
-                tool_name="",
-                agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-                body_requires_approval=True,
-            )
-
 
 class TestAsyncTools:
     parametrize = pytest.mark.parametrize(
@@ -535,72 +465,4 @@ class TestAsyncTools:
             await async_client.agents.tools.with_raw_response.run(
                 tool_name="",
                 agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            )
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_update_approval(self, async_client: AsyncLetta) -> None:
-        tool = await async_client.agents.tools.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-        )
-        assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_method_update_approval_with_all_params(self, async_client: AsyncLetta) -> None:
-        tool = await async_client.agents.tools.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-            query_requires_approval=True,
-        )
-        assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_raw_response_update_approval(self, async_client: AsyncLetta) -> None:
-        response = await async_client.agents.tools.with_raw_response.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-        )
-
-        assert response.is_closed is True
-        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-        tool = await response.parse()
-        assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_streaming_response_update_approval(self, async_client: AsyncLetta) -> None:
-        async with async_client.agents.tools.with_streaming_response.update_approval(
-            tool_name="tool_name",
-            agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-            body_requires_approval=True,
-        ) as response:
-            assert not response.is_closed
-            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
-
-            tool = await response.parse()
-            assert_matches_type(Optional[AgentState], tool, path=["response"])
-
-        assert cast(Any, response.is_closed) is True
-
-    @pytest.mark.skip(reason="Mock server tests are disabled")
-    @parametrize
-    async def test_path_params_update_approval(self, async_client: AsyncLetta) -> None:
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `agent_id` but received ''"):
-            await async_client.agents.tools.with_raw_response.update_approval(
-                tool_name="tool_name",
-                agent_id="",
-                body_requires_approval=True,
-            )
-
-        with pytest.raises(ValueError, match=r"Expected a non-empty value for `tool_name` but received ''"):
-            await async_client.agents.tools.with_raw_response.update_approval(
-                tool_name="",
-                agent_id="agent-123e4567-e89b-42d3-8456-426614174000",
-                body_requires_approval=True,
             )
