@@ -24,6 +24,9 @@ class EnvironmentListParams(TypedDict, total=False):
     List visibility only.
     """
 
+    include_offline: Annotated[str, PropertyInfo(alias="includeOffline")]
+    """Include eligible offline computers. Ignored when onlineOnly is true."""
+
     instance_id: Annotated[str, PropertyInfo(alias="instanceId")]
     """Filter by the stable listener instance identifier."""
 

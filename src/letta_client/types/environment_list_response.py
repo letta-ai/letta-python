@@ -111,6 +111,8 @@ class Connection(BaseModel):
 
     metadata: Optional[ConnectionMetadata] = None
 
+    status: Optional[Literal["online", "paused", "offline"]] = None
+
     user_id: Optional[str] = FieldInfo(alias="userId", default=None)
 
 

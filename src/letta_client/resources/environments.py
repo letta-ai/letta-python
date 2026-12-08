@@ -86,6 +86,7 @@ class EnvironmentsResource(SyncAPIResource):
         connection_name: str | Omit = omit,
         device_id: str | Omit = omit,
         include_member_private: str | Omit = omit,
+        include_offline: str | Omit = omit,
         instance_id: str | Omit = omit,
         limit: str | Omit = omit,
         online_only: str | Omit = omit,
@@ -101,7 +102,7 @@ class EnvironmentsResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> EnvironmentListResponse:
         """
-        List all active environment connections for the organization
+        List online and paused computers for the organization
 
         Args:
           connection_name: Filter by exact computer name.
@@ -110,6 +111,8 @@ class EnvironmentsResource(SyncAPIResource):
 
           include_member_private: Include members’ private computers when the caller has VIEW_ALL_COMPUTERS. List
               visibility only.
+
+          include_offline: Include eligible offline computers. Ignored when onlineOnly is true.
 
           instance_id: Filter by the stable listener instance identifier.
 
@@ -136,6 +139,7 @@ class EnvironmentsResource(SyncAPIResource):
                         "connection_name": connection_name,
                         "device_id": device_id,
                         "include_member_private": include_member_private,
+                        "include_offline": include_offline,
                         "instance_id": instance_id,
                         "limit": limit,
                         "online_only": online_only,
@@ -265,6 +269,7 @@ class AsyncEnvironmentsResource(AsyncAPIResource):
         connection_name: str | Omit = omit,
         device_id: str | Omit = omit,
         include_member_private: str | Omit = omit,
+        include_offline: str | Omit = omit,
         instance_id: str | Omit = omit,
         limit: str | Omit = omit,
         online_only: str | Omit = omit,
@@ -280,7 +285,7 @@ class AsyncEnvironmentsResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> EnvironmentListResponse:
         """
-        List all active environment connections for the organization
+        List online and paused computers for the organization
 
         Args:
           connection_name: Filter by exact computer name.
@@ -289,6 +294,8 @@ class AsyncEnvironmentsResource(AsyncAPIResource):
 
           include_member_private: Include members’ private computers when the caller has VIEW_ALL_COMPUTERS. List
               visibility only.
+
+          include_offline: Include eligible offline computers. Ignored when onlineOnly is true.
 
           instance_id: Filter by the stable listener instance identifier.
 
@@ -315,6 +322,7 @@ class AsyncEnvironmentsResource(AsyncAPIResource):
                         "connection_name": connection_name,
                         "device_id": device_id,
                         "include_member_private": include_member_private,
+                        "include_offline": include_offline,
                         "instance_id": instance_id,
                         "limit": limit,
                         "online_only": online_only,
